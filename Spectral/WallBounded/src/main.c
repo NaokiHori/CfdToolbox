@@ -20,9 +20,11 @@ int main(
 ) {
   const double x_length = 4.;
   // numbers of grid points in the spectral and physical spaces
-  // NOTE: physical DOF / spectral DOF should be greater than 3 / 2 for proper dealiasing
+  // NOTE: physical DOF (M) and spectral DOF (N) should satisfy the following relation
+  // 3 * Nx <= 2 * Mx
+  // 3 * Ny + 9 <= 2 * My
   const size_t spec_nitems[NDIMS] = {32, 16};
-  const size_t phys_nitems[NDIMS] = {48, 24};
+  const size_t phys_nitems[NDIMS] = {48, 29};
   // non-dimensional numbers
   const double Ra = 1.e+4;
   const double Pr = 1.;
