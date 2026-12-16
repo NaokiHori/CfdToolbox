@@ -10,31 +10,22 @@ typedef struct {
   double * upper_diagonals;
 } tridiagonal_t;
 
-typedef struct tridiagonal_solver_t tridiagonal_solver_t;
-
-extern int tridiagonal_solver_initialize(
+extern int tridiagonal_initialize(
     const size_t nitems,
-    tridiagonal_solver_t ** const tridiagonal_solver
+    tridiagonal_t * const tridiagonal
 );
 
-extern int tridiagonal_solver_finalize(
-    tridiagonal_solver_t ** const tridiagonal_solver
+extern int tridiagonal_finalize(
+    tridiagonal_t * const tridiagonal
 );
 
-extern int tridiagonal_solver_solve(
-    const tridiagonal_solver_t * const tridiagonal_solver,
+extern int tridiagonal_solve(
+    const tridiagonal_t * const tridiagonal,
     double * const inouts
 );
 
-extern int tridiagonal_solver_set(
-    tridiagonal_solver_t * const tridiagonal_solver
-);
-
-extern int tridiagonal_solver_get_diagonals(
-    const tridiagonal_solver_t * const tridiagonal_solver,
-    double ** const lower_diagonals,
-    double ** const main_diagonals,
-    double ** const upper_diagonals
+extern int tridiagonal_factorize(
+    tridiagonal_t * const tridiagonal
 );
 
 #endif // TRIDIAGONAL_H

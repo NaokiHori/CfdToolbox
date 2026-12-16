@@ -3,8 +3,11 @@
 
 #include <stddef.h>
 #include "derivatives.h"
+#include "legendre_polynomial.h"
+#include "pentadiagonal.h"
 #include "runge_kutta.h"
 #include "transform.h"
+#include "tridiagonal.h"
 
 typedef struct {
   // derivatives in the physical space
@@ -21,6 +24,14 @@ typedef struct {
   // time integration
   runge_kutta_buffers_t temperature_runge_kutta_buffers;
   runge_kutta_buffers_t streamfunction_runge_kutta_buffers;
+  // left-hand-side systems of the implicit temperature update,
+  //   one tridiagonal system for each (wavenumber, parity):
+  //   index = wavenumber index * PARITY + parity
+  size_t temperature_implicit_nsystems;
+  tridiagonal_t * temperature_implicit_systems;
+  // same for the streamfunction (pentadiagonal)
+  size_t streamfunction_implicit_nsystems;
+  pentadiagonal_t * streamfunction_implicit_systems;
 } flow_solver_t;
 
 extern int flow_solver_initialize(

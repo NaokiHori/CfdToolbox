@@ -133,6 +133,8 @@ int integrate(
         implicit_parameter,
         temperature_diffusivity,
         temperature_matrices,
+        flow_solver->temperature_implicit_nsystems,
+        flow_solver->temperature_implicit_systems,
         temperature_runge_kutta_buffers,
         spec_temperature
     );
@@ -144,6 +146,8 @@ int integrate(
         implicit_parameter,
         momentum_diffusivity,
         streamfunction_matrices,
+        flow_solver->streamfunction_implicit_nsystems,
+        flow_solver->streamfunction_implicit_systems,
         streamfunction_runge_kutta_buffers,
         spec_streamfunction
     );

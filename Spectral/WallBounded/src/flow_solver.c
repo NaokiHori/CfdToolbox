@@ -34,6 +34,29 @@ int flow_solver_initialize(
   if (0 != runge_kutta_initialize_buffers(spec_size, &flow_solver->streamfunction_runge_kutta_buffers)) {
     return 1;
   }
+  if (0 != spec_nitems[1] % PARITY) {
+    return 1;
+  }
+  flow_solver->temperature_implicit_nsystems = spec_nitems[0] * PARITY;
+  flow_solver->temperature_implicit_systems = memory_alloc(flow_solver->temperature_implicit_nsystems, sizeof(tridiagonal_t));
+  for (size_t n = 0; n < flow_solver->temperature_implicit_nsystems; n++) {
+    if (0 != tridiagonal_initialize(
+        spec_nitems[1] / PARITY,
+        flow_solver->temperature_implicit_systems + n
+    )) {
+      return 1;
+    }
+  }
+  flow_solver->streamfunction_implicit_nsystems = spec_nitems[0] * PARITY;
+  flow_solver->streamfunction_implicit_systems = memory_alloc(flow_solver->streamfunction_implicit_nsystems, sizeof(pentadiagonal_t));
+  for (size_t n = 0; n < flow_solver->streamfunction_implicit_nsystems; n++) {
+    if (0 != pentadiagonal_initialize(
+        spec_nitems[1] / PARITY,
+        flow_solver->streamfunction_implicit_systems + n
+    )) {
+      return 1;
+    }
+  }
   return 0;
 }
 
@@ -50,5 +73,13 @@ int flow_solver_finalize(
   memory_free(flow_solver->spec_buoyancy);
   runge_kutta_finalize_buffers(&flow_solver->temperature_runge_kutta_buffers);
   runge_kutta_finalize_buffers(&flow_solver->streamfunction_runge_kutta_buffers);
+  for (size_t n = 0; n < flow_solver->temperature_implicit_nsystems; n++) {
+    tridiagonal_finalize(flow_solver->temperature_implicit_systems + n);
+  }
+  memory_free(flow_solver->temperature_implicit_systems);
+  for (size_t n = 0; n < flow_solver->streamfunction_implicit_nsystems; n++) {
+    pentadiagonal_finalize(flow_solver->streamfunction_implicit_systems + n);
+  }
+  memory_free(flow_solver->streamfunction_implicit_systems);
   return 0;
 }

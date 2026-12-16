@@ -12,33 +12,22 @@ typedef struct {
   double * outer_upper_diagonals;
 } pentadiagonal_t;
 
-typedef struct pentadiagonal_solver_t pentadiagonal_solver_t;
-
-extern int pentadiagonal_solver_initialize(
+extern int pentadiagonal_initialize(
     const size_t nitems,
-    pentadiagonal_solver_t ** const pentadiagonal_solver
+    pentadiagonal_t * const pentadiagonal
 );
 
-extern int pentadiagonal_solver_finalize(
-    pentadiagonal_solver_t ** const pentadiagonal_solver
+extern int pentadiagonal_finalize(
+    pentadiagonal_t * const pentadiagonal
 );
 
-extern int pentadiagonal_solver_solve(
-    const pentadiagonal_solver_t * const pentadiagonal_solver,
+extern int pentadiagonal_solve(
+    const pentadiagonal_t * const pentadiagonal,
     double * const inouts
 );
 
-extern int pentadiagonal_solver_set(
-    pentadiagonal_solver_t * const pentadiagonal_solver
-);
-
-extern int pentadiagonal_solver_get_diagonals(
-    const pentadiagonal_solver_t * const pentadiagonal_solver,
-    double ** const outer_lower_diagonals,
-    double ** const inner_lower_diagonals,
-    double ** const main_diagonals,
-    double ** const inner_upper_diagonals,
-    double ** const outer_upper_diagonals
+extern int pentadiagonal_factorize(
+    pentadiagonal_t * const pentadiagonal
 );
 
 #endif // PENTADIAGONAL_H

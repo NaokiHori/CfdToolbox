@@ -72,24 +72,16 @@ int temperature_legendre_polynomial_transform_operators_initialize(
     legendre_polynomial_rearrange_rows(spec_nitems, phys_nitems, *forward_weak);
     legendre_polynomial_rearrange_rows(spec_nitems, phys_nitems, *forward);
     // apply inverse of mass matrix
-    tridiagonal_solver_t * mass_matrix_solver = NULL;
-    if (0 != tridiagonal_solver_initialize(
+    tridiagonal_t mass_matrix = {0};
+    if (0 != tridiagonal_initialize(
         nitems_per_parity,
-        &mass_matrix_solver
+        &mass_matrix
     )) {
       return 1;
     }
-    double * lower_diagonals = NULL;
-    double * main_diagonals = NULL;
-    double * upper_diagonals = NULL;
-    if (0 != tridiagonal_solver_get_diagonals(
-        mass_matrix_solver,
-        &lower_diagonals,
-        &main_diagonals,
-        &upper_diagonals
-    )) {
-      return 1;
-    }
+    double * const lower_diagonals = mass_matrix.lower_diagonals;
+    double * const main_diagonals = mass_matrix.main_diagonals;
+    double * const upper_diagonals = mass_matrix.upper_diagonals;
     double * const buf = memory_alloc(spec_nitems, sizeof(double));
     for (size_t i = 0; i < phys_nitems; i++) {
       for (size_t k = 0; k < spec_nitems; k++) {
@@ -107,14 +99,14 @@ int temperature_legendre_polynomial_transform_operators_initialize(
         for (size_t n = 0; n < nitems_per_parity; n++) {
           upper_diagonals[n] = tridiagonal->upper_diagonals[n];
         }
-        tridiagonal_solver_set(mass_matrix_solver);
-        tridiagonal_solver_solve(mass_matrix_solver, buf + nitems_per_parity * parity);
+        tridiagonal_factorize(&mass_matrix);
+        tridiagonal_solve(&mass_matrix, buf + nitems_per_parity * parity);
       }
       for (size_t k = 0; k < spec_nitems; k++) {
         (*forward)[k * phys_nitems + i] = buf[k];
       }
     }
-    tridiagonal_solver_finalize(&mass_matrix_solver);
+    tridiagonal_finalize(&mass_matrix);
     memory_free(buf);
   }
   // derivative operator
@@ -223,13 +215,6 @@ int temperature_matrices_initialize(
         : + 2. * streamfunction_compute_coefficient_4(k) / (2. * k + 9.);
     }
   }
-  // implicit solver (since the values change, only buffers are allocated)
-  if (0 != tridiagonal_solver_initialize(
-      nitems_per_parity,
-      &temperature_matrices->implicit_solver
-  )) {
-    return 1;
-  }
   return 0;
 }
 
@@ -247,7 +232,6 @@ int temperature_matrices_finalize(
     memory_free(temperature_matrices->mixed_mass[parity].inner_upper_diagonals);
     memory_free(temperature_matrices->mixed_mass[parity].outer_upper_diagonals);
   }
-  tridiagonal_solver_finalize(&temperature_matrices->implicit_solver);
   return 0;
 }
 

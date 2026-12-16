@@ -3,6 +3,7 @@
 
 #include <stddef.h>
 #include "legendre_polynomial.h"
+#include "pentadiagonal.h"
 #include "runge_kutta.h"
 #include "streamfunction.h"
 #include "transform.h"
@@ -47,6 +48,8 @@ extern int streamfunction_update(
     const double implicit_parameter,
     const double diffusivity,
     const streamfunction_matrices_t * const streamfunction_matrices,
+    const size_t nsystems,
+    pentadiagonal_t * const implicit_systems,
     runge_kutta_buffers_t * const runge_kutta_buffers,
     double * const spec_streamfunction
 );

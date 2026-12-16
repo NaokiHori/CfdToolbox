@@ -157,67 +157,76 @@ int streamfunction_compute_right_hand_side(
   return 0;
 }
 
-static int invert_matrix(
-    const size_t nitems,
-    const streamfunction_matrices_t * const matrices,
+// prepare the left-hand-side systems,
+//   which depend on the wavenumber, parity, and the (stage-dependent) diffusion factor
+static int construct_implicit_systems(
+    const double x_length,
+    const size_t spec_nitems[NDIMS],
     const double diffusion_factor,
-    const double angular_wavenumber,
+    const streamfunction_matrices_t * const matrices,
+    pentadiagonal_t * const implicit_systems
+) {
+  const size_t nitems_per_parity = spec_nitems[1] / PARITY;
+#pragma omp parallel for
+  for (size_t i = 0; i < spec_nitems[0]; i++) {
+    const double angular_wavenumber = compute_angular_wavenumber(spec_nitems[0], x_length, i);
+    const double coefficient_mass =
+      - pow(angular_wavenumber, 2.)
+      - diffusion_factor * pow(angular_wavenumber, 4.);
+    const double coefficient_stiffness =
+      + 1.
+      + 2. * diffusion_factor * pow(angular_wavenumber, 2.);
+    const double coefficient_biharmonic =
+      - diffusion_factor;
+    for (size_t parity = 0; parity < PARITY; parity++) {
+      const pentadiagonal_t * const mass_matrix = matrices->mass + parity;
+      const tridiagonal_t * const stiffness_matrix = matrices->stiffness + parity;
+      const double * const biharmonic_matrix = matrices->biharmonic[parity];
+      pentadiagonal_t * const implicit = implicit_systems + i * PARITY + parity;
+      for (size_t j = 0; j < nitems_per_parity; j++) {
+        implicit->outer_lower_diagonals[j] = coefficient_mass * mass_matrix->outer_lower_diagonals[j];
+        implicit->inner_lower_diagonals[j] =
+          + coefficient_mass * mass_matrix->inner_lower_diagonals[j]
+          + coefficient_stiffness * stiffness_matrix->lower_diagonals[j];
+        implicit->main_diagonals[j] =
+          + coefficient_mass * mass_matrix->main_diagonals[j]
+          + coefficient_stiffness * stiffness_matrix->main_diagonals[j]
+          + coefficient_biharmonic * biharmonic_matrix[j];
+        implicit->inner_upper_diagonals[j] =
+          + coefficient_mass * mass_matrix->inner_upper_diagonals[j]
+          + coefficient_stiffness * stiffness_matrix->upper_diagonals[j];
+        implicit->outer_upper_diagonals[j] = coefficient_mass * mass_matrix->outer_upper_diagonals[j];
+      }
+    }
+  }
+  return 0;
+}
+
+static int factorize_implicit_systems(
+    const size_t nsystems,
+    pentadiagonal_t * const implicit_systems
+) {
+#pragma omp parallel for
+  for (size_t n = 0; n < nsystems; n++) {
+    pentadiagonal_factorize(implicit_systems + n);
+  }
+  return 0;
+}
+
+static int solve_implicit_systems(
+    const size_t spec_nitems[NDIMS],
+    const pentadiagonal_t * const implicit_systems,
     double * const inouts
 ) {
-  if (0 != nitems % 2) {
-    return 1;
-  }
-  const size_t nitems_per_parity = nitems / PARITY;
-  const double coefficient_mass =
-    - pow(angular_wavenumber, 2.)
-    - diffusion_factor * pow(angular_wavenumber, 4.);
-  const double coefficient_stiffness =
-    + 1.
-    + 2. * diffusion_factor * pow(angular_wavenumber, 2.);
-  const double coefficient_biharmonic =
-    - diffusion_factor;
-  // solve two (even/odd) pentadiagonal systems
-  pentadiagonal_solver_t * const implicit_solver = matrices->implicit_solver;
-  double * outer_lower_diagonals = NULL;
-  double * inner_lower_diagonals = NULL;
-  double * main_diagonals = NULL;
-  double * inner_upper_diagonals = NULL;
-  double * outer_upper_diagonals = NULL;
-  if (0 != pentadiagonal_solver_get_diagonals(
-      implicit_solver,
-      &outer_lower_diagonals,
-      &inner_lower_diagonals,
-      &main_diagonals,
-      &inner_upper_diagonals,
-      &outer_upper_diagonals
-  )) {
-    return 1;
-  }
-  for (size_t parity = 0; parity < PARITY; parity++) {
-    const pentadiagonal_t * const mass_matrix = matrices->mass + parity;
-    const tridiagonal_t * const stiffness_matrix = matrices->stiffness + parity;
-    const double * const biharmonic_matrix = matrices->biharmonic[parity];
-    for (size_t i = 0; i < nitems_per_parity; i++) {
-      double * const outer_lower_diagonal = outer_lower_diagonals + i;
-      double * const inner_lower_diagonal = inner_lower_diagonals + i;
-      double * const main_diagonal = main_diagonals + i;
-      double * const inner_upper_diagonal = inner_upper_diagonals + i;
-      double * const outer_upper_diagonal = outer_upper_diagonals + i;
-      *outer_lower_diagonal = coefficient_mass * mass_matrix->outer_lower_diagonals[i];
-      *inner_lower_diagonal =
-        + coefficient_mass * mass_matrix->inner_lower_diagonals[i]
-        + coefficient_stiffness * stiffness_matrix->lower_diagonals[i];
-      *main_diagonal =
-        + coefficient_mass * mass_matrix->main_diagonals[i]
-        + coefficient_stiffness * stiffness_matrix->main_diagonals[i]
-        + coefficient_biharmonic * biharmonic_matrix[i];
-      *inner_upper_diagonal =
-        + coefficient_mass * mass_matrix->inner_upper_diagonals[i]
-        + coefficient_stiffness * stiffness_matrix->upper_diagonals[i];
-      *outer_upper_diagonal = coefficient_mass * mass_matrix->outer_upper_diagonals[i];
+  const size_t nitems_per_parity = spec_nitems[1] / PARITY;
+#pragma omp parallel for
+  for (size_t i = 0; i < spec_nitems[0]; i++) {
+    for (size_t parity = 0; parity < PARITY; parity++) {
+      pentadiagonal_solve(
+          implicit_systems + i * PARITY + parity,
+          inouts + i * spec_nitems[1] + nitems_per_parity * parity
+      );
     }
-    pentadiagonal_solver_set(implicit_solver);
-    pentadiagonal_solver_solve(implicit_solver, inouts + nitems_per_parity * parity);
   }
   return 0;
 }
@@ -230,25 +239,29 @@ int streamfunction_update(
     const double implicit_parameter,
     const double diffusivity,
     const streamfunction_matrices_t * const streamfunction_matrices,
+    const size_t nsystems,
+    pentadiagonal_t * const implicit_systems,
     runge_kutta_buffers_t * const runge_kutta_buffers,
     double * const spec_streamfunction
 ) {
+  if (0 != spec_nitems[1] % PARITY || spec_nitems[0] * PARITY != nsystems) {
+    return 1;
+  }
   runge_kutta_update(
       runge_kutta_coefficient,
       dt,
       runge_kutta_buffers
   );
   double * const increment = runge_kutta_buffers->increment;
-  // TODO: parallelize
-  for (size_t i = 0; i < spec_nitems[0]; i++) {
-    invert_matrix(
-        spec_nitems[1],
-        streamfunction_matrices,
-        runge_kutta_coefficient->implicit * implicit_parameter * dt * diffusivity,
-        compute_angular_wavenumber(spec_nitems[0], x_length, i),
-        increment + i * spec_nitems[1]
-    );
-  }
+  construct_implicit_systems(
+      x_length,
+      spec_nitems,
+      runge_kutta_coefficient->implicit * implicit_parameter * dt * diffusivity,
+      streamfunction_matrices,
+      implicit_systems
+  );
+  factorize_implicit_systems(nsystems, implicit_systems);
+  solve_implicit_systems(spec_nitems, implicit_systems, increment);
 #pragma omp parallel for
   for (size_t n = 0; n < spec_nitems[0] * spec_nitems[1]; n++) {
     spec_streamfunction[n] += increment[n];

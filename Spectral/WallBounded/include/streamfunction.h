@@ -11,8 +11,6 @@ typedef struct {
   tridiagonal_t stiffness[PARITY];
   double * biharmonic[PARITY];
   pentadiagonal_t mixed_mass[PARITY];
-  // left-hand-side system
-  pentadiagonal_solver_t * implicit_solver;
 } streamfunction_matrices_t;
 
 extern double streamfunction_compute_coefficient_2(

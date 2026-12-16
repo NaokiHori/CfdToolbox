@@ -6,6 +6,7 @@
 #include "runge_kutta.h"
 #include "temperature.h"
 #include "transform.h"
+#include "tridiagonal.h"
 
 extern int temperature_compute_advective_term(
     transform_t * const transform,
@@ -45,6 +46,8 @@ extern int temperature_update(
     const double implicit_parameter,
     const double diffusivity,
     const temperature_matrices_t * const temperature_matrices,
+    const size_t nsystems,
+    tridiagonal_t * const implicit_systems,
     runge_kutta_buffers_t * const runge_kutta_buffers,
     double * const spec_temperature
 );

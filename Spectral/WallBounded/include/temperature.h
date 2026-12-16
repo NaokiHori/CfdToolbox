@@ -10,8 +10,6 @@ typedef struct {
   tridiagonal_t mass[PARITY];
   double * stiffness[PARITY];
   pentadiagonal_t mixed_mass[PARITY];
-  // left-hand-side system
-  tridiagonal_solver_t * implicit_solver;
 } temperature_matrices_t;
 
 extern int temperature_legendre_polynomial_transform_operators_initialize(

@@ -106,28 +106,18 @@ int streamfunction_legendre_polynomial_transform_operators_initialize(
     legendre_polynomial_rearrange_rows(spec_nitems, phys_nitems, *forward_weak);
     legendre_polynomial_rearrange_rows(spec_nitems, phys_nitems, *forward);
     // apply inverse of mass matrix
-    pentadiagonal_solver_t * pentadiagonal_solver = NULL;
-    if (0 != pentadiagonal_solver_initialize(
+    pentadiagonal_t mass_matrix = {0};
+    if (0 != pentadiagonal_initialize(
         nitems_per_parity,
-        &pentadiagonal_solver
+        &mass_matrix
     )) {
       return 1;
     }
-    double * outer_lower_diagonals = NULL;
-    double * inner_lower_diagonals = NULL;
-    double * main_diagonals = NULL;
-    double * inner_upper_diagonals = NULL;
-    double * outer_upper_diagonals = NULL;
-    if (0 != pentadiagonal_solver_get_diagonals(
-        pentadiagonal_solver,
-        &outer_lower_diagonals,
-        &inner_lower_diagonals,
-        &main_diagonals,
-        &inner_upper_diagonals,
-        &outer_upper_diagonals
-    )) {
-      return 1;
-    }
+    double * const outer_lower_diagonals = mass_matrix.outer_lower_diagonals;
+    double * const inner_lower_diagonals = mass_matrix.inner_lower_diagonals;
+    double * const main_diagonals = mass_matrix.main_diagonals;
+    double * const inner_upper_diagonals = mass_matrix.inner_upper_diagonals;
+    double * const outer_upper_diagonals = mass_matrix.outer_upper_diagonals;
     double * const buf = memory_alloc(spec_nitems, sizeof(double));
     for (size_t i = 0; i < phys_nitems; i++) {
       for (size_t k = 0; k < spec_nitems; k++) {
@@ -143,14 +133,14 @@ int streamfunction_legendre_polynomial_transform_operators_initialize(
           inner_upper_diagonals[n] = mass->inner_upper_diagonals[n];
           outer_upper_diagonals[n] = mass->outer_upper_diagonals[n];
         }
-        pentadiagonal_solver_set(pentadiagonal_solver);
-        pentadiagonal_solver_solve(pentadiagonal_solver, buf + nitems_per_parity * parity);
+        pentadiagonal_factorize(&mass_matrix);
+        pentadiagonal_solve(&mass_matrix, buf + nitems_per_parity * parity);
       }
       for (size_t k = 0; k < spec_nitems; k++) {
         (*forward)[k * phys_nitems + i] = buf[k];
       }
     }
-    pentadiagonal_solver_finalize(&pentadiagonal_solver);
+    pentadiagonal_finalize(&mass_matrix);
     memory_free(buf);
   }
   // derivative operators
@@ -326,13 +316,6 @@ int streamfunction_matrices_initialize(
         : - 2. / (2. * k + 5.);
     }
   }
-  // implicit solver (since the values change, only buffers are allocated)
-  if (0 != pentadiagonal_solver_initialize(
-      nitems_per_parity,
-      &streamfunction_matrices->implicit_solver
-  )) {
-    return 1;
-  }
   return 0;
 }
 
@@ -355,7 +338,6 @@ int streamfunction_matrices_finalize(
     memory_free(streamfunction_matrices->mixed_mass[parity].inner_upper_diagonals);
     memory_free(streamfunction_matrices->mixed_mass[parity].outer_upper_diagonals);
   }
-  pentadiagonal_solver_finalize(&streamfunction_matrices->implicit_solver);
   return 0;
 }
 

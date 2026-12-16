@@ -2,65 +2,49 @@
 #include "memory.h"
 #include "pentadiagonal.h"
 
-struct pentadiagonal_solver_t {
-  size_t nitems;
-  double * outer_lower_diagonals;
-  double * inner_lower_diagonals;
-  double * main_diagonals;
-  double * inner_upper_diagonals;
-  double * outer_upper_diagonals;
-};
-
-int pentadiagonal_solver_initialize(
+int pentadiagonal_initialize(
     const size_t nitems,
-    pentadiagonal_solver_t ** const pentadiagonal_solver
+    pentadiagonal_t * const pentadiagonal
 ) {
   if (nitems < 2) {
     return 1;
   }
-  *pentadiagonal_solver = memory_alloc(1, sizeof(pentadiagonal_solver_t));
-  (*pentadiagonal_solver)->nitems = nitems;
-  double ** const outer_lower_diagonals = &(*pentadiagonal_solver)->outer_lower_diagonals;
-  double ** const inner_lower_diagonals = &(*pentadiagonal_solver)->inner_lower_diagonals;
-  double ** const main_diagonals = &(*pentadiagonal_solver)->main_diagonals;
-  double ** const inner_upper_diagonals = &(*pentadiagonal_solver)->inner_upper_diagonals;
-  double ** const outer_upper_diagonals = &(*pentadiagonal_solver)->outer_upper_diagonals;
-  *outer_lower_diagonals = memory_alloc(nitems, sizeof(double));
-  *inner_lower_diagonals = memory_alloc(nitems, sizeof(double));
-  *main_diagonals = memory_alloc(nitems, sizeof(double));
-  *inner_upper_diagonals = memory_alloc(nitems, sizeof(double));
-  *outer_upper_diagonals = memory_alloc(nitems, sizeof(double));
+  pentadiagonal->nitems = nitems;
+  pentadiagonal->outer_lower_diagonals = memory_alloc(nitems, sizeof(double));
+  pentadiagonal->inner_lower_diagonals = memory_alloc(nitems, sizeof(double));
+  pentadiagonal->main_diagonals = memory_alloc(nitems, sizeof(double));
+  pentadiagonal->inner_upper_diagonals = memory_alloc(nitems, sizeof(double));
+  pentadiagonal->outer_upper_diagonals = memory_alloc(nitems, sizeof(double));
   return 0;
 }
 
-int pentadiagonal_solver_finalize(
-    pentadiagonal_solver_t ** const pentadiagonal_solver
+int pentadiagonal_finalize(
+    pentadiagonal_t * const pentadiagonal
 ) {
-  if (NULL == *pentadiagonal_solver) {
+  if (NULL == pentadiagonal) {
     return 0;
   }
-  memory_free((*pentadiagonal_solver)->outer_lower_diagonals);
-  memory_free((*pentadiagonal_solver)->inner_lower_diagonals);
-  memory_free((*pentadiagonal_solver)->main_diagonals);
-  memory_free((*pentadiagonal_solver)->inner_upper_diagonals);
-  memory_free((*pentadiagonal_solver)->outer_upper_diagonals);
-  memory_free(*pentadiagonal_solver);
+  memory_free(pentadiagonal->outer_lower_diagonals);
+  memory_free(pentadiagonal->inner_lower_diagonals);
+  memory_free(pentadiagonal->main_diagonals);
+  memory_free(pentadiagonal->inner_upper_diagonals);
+  memory_free(pentadiagonal->outer_upper_diagonals);
   return 0;
 }
 
-int pentadiagonal_solver_solve(
-    const pentadiagonal_solver_t * const pentadiagonal_solver,
+int pentadiagonal_solve(
+    const pentadiagonal_t * const pentadiagonal,
     double * const inouts
 ) {
-  if (NULL == pentadiagonal_solver) {
+  if (NULL == pentadiagonal) {
     return 1;
   }
-  const size_t nitems = pentadiagonal_solver->nitems;
-  const double * const outer_lower_diagonals = pentadiagonal_solver->outer_lower_diagonals;
-  const double * const inner_lower_diagonals = pentadiagonal_solver->inner_lower_diagonals;
-  const double * const main_diagonals = pentadiagonal_solver->main_diagonals;
-  const double * const inner_upper_diagonals = pentadiagonal_solver->inner_upper_diagonals;
-  const double * const outer_upper_diagonals = pentadiagonal_solver->outer_upper_diagonals;
+  const size_t nitems = pentadiagonal->nitems;
+  const double * const outer_lower_diagonals = pentadiagonal->outer_lower_diagonals;
+  const double * const inner_lower_diagonals = pentadiagonal->inner_lower_diagonals;
+  const double * const main_diagonals = pentadiagonal->main_diagonals;
+  const double * const inner_upper_diagonals = pentadiagonal->inner_upper_diagonals;
+  const double * const outer_upper_diagonals = pentadiagonal->outer_upper_diagonals;
   // forward sweep
   {
     const size_t i = 0;
@@ -97,18 +81,18 @@ int pentadiagonal_solver_solve(
   return 0;
 }
 
-int pentadiagonal_solver_set(
-    pentadiagonal_solver_t * const pentadiagonal_solver
+int pentadiagonal_factorize(
+    pentadiagonal_t * const pentadiagonal
 ) {
-  if (NULL == pentadiagonal_solver) {
+  if (NULL == pentadiagonal) {
     return 1;
   }
-  const size_t nitems = pentadiagonal_solver->nitems;
-  const double * const outer_lower_diagonals = pentadiagonal_solver->outer_lower_diagonals;
-  double * const inner_lower_diagonals = pentadiagonal_solver->inner_lower_diagonals;
-  double * const main_diagonals = pentadiagonal_solver->main_diagonals;
-  double * const inner_upper_diagonals = pentadiagonal_solver->inner_upper_diagonals;
-  double * const outer_upper_diagonals = pentadiagonal_solver->outer_upper_diagonals;
+  const size_t nitems = pentadiagonal->nitems;
+  const double * const outer_lower_diagonals = pentadiagonal->outer_lower_diagonals;
+  double * const inner_lower_diagonals = pentadiagonal->inner_lower_diagonals;
+  double * const main_diagonals = pentadiagonal->main_diagonals;
+  double * const inner_upper_diagonals = pentadiagonal->inner_upper_diagonals;
+  double * const outer_upper_diagonals = pentadiagonal->outer_upper_diagonals;
   for (size_t i = 0; i < nitems; i++) {
     // inner-lower
     if (0 == i) {
@@ -150,25 +134,6 @@ int pentadiagonal_solver_set(
     // outer-upper
     outer_upper_diagonals[i] *= main_diagonals[i];
   }
-  return 0;
-}
-
-int pentadiagonal_solver_get_diagonals(
-    const pentadiagonal_solver_t * const pentadiagonal_solver,
-    double ** const outer_lower_diagonals,
-    double ** const inner_lower_diagonals,
-    double ** const main_diagonals,
-    double ** const inner_upper_diagonals,
-    double ** const outer_upper_diagonals
-) {
-  if (NULL == pentadiagonal_solver) {
-    return 1;
-  }
-  *outer_lower_diagonals = pentadiagonal_solver->outer_lower_diagonals;
-  *inner_lower_diagonals = pentadiagonal_solver->inner_lower_diagonals;
-  *main_diagonals = pentadiagonal_solver->main_diagonals;
-  *inner_upper_diagonals = pentadiagonal_solver->inner_upper_diagonals;
-  *outer_upper_diagonals = pentadiagonal_solver->outer_upper_diagonals;
   return 0;
 }
 

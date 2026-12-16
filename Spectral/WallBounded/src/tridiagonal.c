@@ -2,52 +2,43 @@
 #include "memory.h"
 #include "tridiagonal.h"
 
-struct tridiagonal_solver_t {
-  size_t nitems;
-  double * lower_diagonals;
-  double * main_diagonals;
-  double * upper_diagonals;
-};
-
-int tridiagonal_solver_initialize(
+int tridiagonal_initialize(
     const size_t nitems,
-    tridiagonal_solver_t ** const tridiagonal_solver
+    tridiagonal_t * const tridiagonal
 ) {
   if (nitems < 2) {
     return 1;
   }
-  *tridiagonal_solver = memory_alloc(1, sizeof(tridiagonal_solver_t));
-  (*tridiagonal_solver)->nitems = nitems;
-  (*tridiagonal_solver)->lower_diagonals = memory_alloc(nitems, sizeof(double));
-  (*tridiagonal_solver)->main_diagonals = memory_alloc(nitems, sizeof(double));
-  (*tridiagonal_solver)->upper_diagonals = memory_alloc(nitems, sizeof(double));
+  tridiagonal->nitems = nitems;
+  tridiagonal->lower_diagonals = memory_alloc(nitems, sizeof(double));
+  tridiagonal->main_diagonals = memory_alloc(nitems, sizeof(double));
+  tridiagonal->upper_diagonals = memory_alloc(nitems, sizeof(double));
   return 0;
 }
 
-int tridiagonal_solver_finalize(
-    tridiagonal_solver_t ** const tridiagonal_solver
+int tridiagonal_finalize(
+    tridiagonal_t * const tridiagonal
 ) {
-  if (NULL == *tridiagonal_solver) {
+  if (NULL == tridiagonal) {
     return 0;
   }
-  memory_free((*tridiagonal_solver)->lower_diagonals);
-  memory_free((*tridiagonal_solver)->main_diagonals);
-  memory_free((*tridiagonal_solver)->upper_diagonals);
-  memory_free(*tridiagonal_solver);
+  memory_free(tridiagonal->lower_diagonals);
+  memory_free(tridiagonal->main_diagonals);
+  memory_free(tridiagonal->upper_diagonals);
   return 0;
 }
 
-int tridiagonal_solver_solve(
-    const tridiagonal_solver_t * const tridiagonal_solver,
+int tridiagonal_solve(
+    const tridiagonal_t * const tridiagonal,
     double * const inouts
 ) {
-  if (NULL == tridiagonal_solver) {
+  if (NULL == tridiagonal) {
     return 1;
   }
-  const size_t nitems = tridiagonal_solver->nitems;
-  const double * const lower_diagonals = tridiagonal_solver->lower_diagonals;
-  const double * const main_diagonals = tridiagonal_solver->main_diagonals;
-  const double * const upper_diagonals = tridiagonal_solver->upper_diagonals;
+  const size_t nitems = tridiagonal->nitems;
+  const double * const lower_diagonals = tridiagonal->lower_diagonals;
+  const double * const main_diagonals = tridiagonal->main_diagonals;
+  const double * const upper_diagonals = tridiagonal->upper_diagonals;
   // forward sweep
   inouts[0] = main_diagonals[0] * inouts[0];
   for (size_t i = 1; i < nitems; i++) {
@@ -65,16 +56,16 @@ int tridiagonal_solver_solve(
   return 0;
 }
 
-int tridiagonal_solver_set(
-    tridiagonal_solver_t * const tridiagonal_solver
+int tridiagonal_factorize(
+    tridiagonal_t * const tridiagonal
 ) {
-  if (NULL == tridiagonal_solver) {
+  if (NULL == tridiagonal) {
     return 1;
   }
-  const size_t nitems = tridiagonal_solver->nitems;
-  const double * const lower_diagonals = tridiagonal_solver->lower_diagonals;
-  double * const main_diagonals = tridiagonal_solver->main_diagonals;
-  double * const upper_diagonals = tridiagonal_solver->upper_diagonals;
+  const size_t nitems = tridiagonal->nitems;
+  const double * const lower_diagonals = tridiagonal->lower_diagonals;
+  double * const main_diagonals = tridiagonal->main_diagonals;
+  double * const upper_diagonals = tridiagonal->upper_diagonals;
   for (size_t i = 0; i < nitems; i++) {
     if (0 == i) {
       main_diagonals[i] = 1. / main_diagonals[i];
@@ -87,21 +78,6 @@ int tridiagonal_solver_set(
     }
     upper_diagonals[i] *= main_diagonals[i];
   }
-  return 0;
-}
-
-int tridiagonal_solver_get_diagonals(
-    const tridiagonal_solver_t * const tridiagonal_solver,
-    double ** const lower_diagonals,
-    double ** const main_diagonals,
-    double ** const upper_diagonals
-) {
-  if (NULL == tridiagonal_solver) {
-    return 1;
-  }
-  *lower_diagonals = tridiagonal_solver->lower_diagonals;
-  *main_diagonals = tridiagonal_solver->main_diagonals;
-  *upper_diagonals = tridiagonal_solver->upper_diagonals;
   return 0;
 }
 
