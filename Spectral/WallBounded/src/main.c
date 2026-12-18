@@ -199,6 +199,8 @@ int main(
           x_length,
           temperature_diffusivity,
           transform,
+          &legendre_polynomial,
+          &temperature_legendre_polynomial_transform_operators,
           spec_temperature
       );
       printf("%zu % .4e % .4e\n", step, time, dt);

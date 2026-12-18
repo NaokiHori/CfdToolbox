@@ -13,10 +13,10 @@ Heat flux on the walls ${{ heat_flux_on_the_walls_symbol }}$ is
     partial_derivative(original_temperature_symbol, y),
     x
   )
-}},
+}}
 ```
 
-which is evaluated at ${{ y = - 1 }}$ or ${{ y = 1 }}$.
+evaluated at ${{ y = - 1 }}$ or ${{ y = 1 }}$.
 Since the temperature field is decomposed in this project:
 
 ```math
@@ -203,8 +203,6 @@ Note that the conductive heat flux (no advective effect) is given by
 
 ```math
 {{
-  heat_flux_on_the_walls_conductive
-  =
   -
   temperature_diffusivity
   *
@@ -214,6 +212,86 @@ Note that the conductive heat flux (no advective effect) is given by
     original_temperature_difference,
     y_length
   )
+}}.
+```
+
+## Thermal dissipation
+
+Thermal dissipation ${{ thermal_dissipation }}$ is
+
+```math
+{{
+  indefinite_integral(
+    indefinite_integral(
+      temperature_diffusivity
+      *
+      (
+        (
+          partial_derivative(original_temperature_symbol, x)
+        )^2
+        +
+        (
+          partial_derivative(original_temperature_symbol, y)
+        )^2
+      ),
+      x
+    ),
+    y
+  )
+  =
+  indefinite_integral(
+    indefinite_integral(
+      temperature_diffusivity
+      *
+      (
+        (
+          partial_derivative(phys_temperature_symbol, x)
+        )^2
+        +
+        (
+          partial_derivative(phys_temperature_symbol, y)
+        )^2
+        +
+        partial_derivative(phys_temperature_symbol, y)
+        *
+        original_temperature_difference
+        +
+        (
+          fraction(original_temperature_difference, 2)
+        )^2
+      ),
+      x
+    ),
+    y
+  )
+}}.
+```
+
+In the absence of advective effect, the thermal dissipation leads to
+
+```math
+{{
+  indefinite_integral(
+    indefinite_integral(
+      temperature_diffusivity
+      *
+      (
+        fraction(original_temperature_difference, 2)
+      )^2,
+      x
+    ),
+    y
+  )
+  =
+  temperature_diffusivity
+  *
+  x_length
+  *
+  y_length
+  *
+  (
+    fraction(original_temperature_difference, 2)
+  )^2
 }}.
 ```
 

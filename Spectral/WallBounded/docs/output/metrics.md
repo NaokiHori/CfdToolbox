@@ -6,10 +6,10 @@
 Heat flux on the walls ${J}$ is
 
 ```math
-- {\int {\kappa} \frac{\partial {T^{\prime}}}{\partial {y}} d{x}},
+- {\int {\kappa} \frac{\partial {T^{\prime}}}{\partial {y}} d{x}}
 ```
 
-which is evaluated at ${y} = - 1$ or ${y} = 1$.
+evaluated at ${y} = - 1$ or ${y} = 1$.
 Since the temperature field is decomposed in this project:
 
 ```math
@@ -56,6 +56,20 @@ Due to the periodicity, Fourier series are zero except ${k} = 0$, giving:
 Note that the conductive heat flux (no advective effect) is given by
 
 ```math
-{J_0} = - {\kappa} {L_x} \frac{{\Delta T^{\prime}}}{{L_y}}.
+- {\kappa} {L_x} \frac{{\Delta T^{\prime}}}{{L_y}}.
+```
+
+## Thermal dissipation
+
+Thermal dissipation ${\epsilon_T}$ is
+
+```math
+{\int {\int {\kappa} \left( {{\left( \frac{\partial {T^{\prime}}}{\partial {x}} \right)}^{2}} + {{\left( \frac{\partial {T^{\prime}}}{\partial {y}} \right)}^{2}} \right) d{x}} d{y}} = {\int {\int {\kappa} \left( {{\left( \frac{\partial {T}}{\partial {x}} \right)}^{2}} + {{\left( \frac{\partial {T}}{\partial {y}} \right)}^{2}} + \frac{\partial {T}}{\partial {y}} {\Delta T^{\prime}} + {{\left( \frac{{\Delta T^{\prime}}}{2} \right)}^{2}} \right) d{x}} d{y}}.
+```
+
+In the absence of advective effect, the thermal dissipation leads to
+
+```math
+{\int {\int {\kappa} {{\left( \frac{{\Delta T^{\prime}}}{2} \right)}^{2}} d{x}} d{y}} = {\kappa} {L_x} {L_y} {{\left( \frac{{\Delta T^{\prime}}}{2} \right)}^{2}}.
 ```
 

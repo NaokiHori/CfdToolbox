@@ -1,22 +1,34 @@
 #include <errno.h>
+#include <math.h>
 #include <stdio.h>
+#include "derivatives.h"
 #include "legendre_polynomial.h"
+#include "memory.h"
 #include "parameter.h"
 #include "./log.h"
 
 #define LOG_DIRECTORY "output/log/"
 #define HEAT_FLUX_FILE_NAME LOG_DIRECTORY "heat_flux.dat"
+#define THERMAL_DISSIPATION_FILE_NAME LOG_DIRECTORY "thermal_dissipation.dat"
+
+static int initialize_file(
+    const char file_name[]
+) {
+  errno = 0;
+  FILE * const fp = fopen(file_name, "w");
+  if (NULL == fp) {
+    perror(file_name);
+    return 1;
+  }
+  fclose(fp);
+  return 0;
+}
 
 int log_initialize(
     void
 ) {
-  errno = 0;
-  FILE * const fp = fopen(HEAT_FLUX_FILE_NAME, "w");
-  if (NULL == fp) {
-    perror(HEAT_FLUX_FILE_NAME);
-    return 1;
-  }
-  fclose(fp);
+  initialize_file(HEAT_FLUX_FILE_NAME);
+  initialize_file(THERMAL_DISSIPATION_FILE_NAME);
   return 0;
 }
 
@@ -54,7 +66,7 @@ static int log_heat_flux_on_the_walls(
     const double time,
     const double x_length,
     const double temperature_diffusivity,
-    const transform_t * const transform,
+    transform_t * const transform,
     const double * const spec_temperature
 ) {
   size_t spec_nitems[NDIMS] = {0};
@@ -85,14 +97,76 @@ static int log_heat_flux_on_the_walls(
   return 0;
 }
 
+static int log_thermal_dissipation(
+    const size_t step,
+    const double time,
+    const double x_length,
+    const double temperature_diffusivity,
+    transform_t * const transform,
+    const legendre_polynomial_t * const legendre_polynomial,
+    const legendre_polynomial_transform_operators_t * const temperature_operators,
+    const double * const spec_temperature
+) {
+  size_t spec_nitems[NDIMS] = {0};
+  size_t phys_nitems[NDIMS] = {0};
+  transform_get_spec_nitems(transform, spec_nitems);
+  transform_get_phys_nitems(transform, phys_nitems);
+  double * const x_derivatives = memory_alloc(phys_nitems[0] * phys_nitems[1], sizeof(double));
+  double * const y_derivatives = memory_alloc(phys_nitems[0] * phys_nitems[1], sizeof(double));
+  // compute x derivative
+  differentiate_in_x(
+      x_length,
+      spec_nitems,
+      spec_temperature,
+      x_derivatives
+  );
+  transform_backward(
+      transform,
+      temperature_operators->backward,
+      x_derivatives,
+      x_derivatives
+  );
+  // compute y derivative
+  transform_backward(
+      transform,
+      temperature_operators->derivative,
+      spec_temperature,
+      y_derivatives
+  );
+  const double * const weights = legendre_polynomial->weights;
+  double value = 0.;
+  for (size_t j = 0; j < phys_nitems[1]; j++) {
+    for (size_t i = 0; i < phys_nitems[0]; i++) {
+      const double x_derivative = x_derivatives[j * phys_nitems[0] + i];
+      const double y_derivative = y_derivatives[j * phys_nitems[0] + i];
+      value += temperature_diffusivity
+        * x_length / phys_nitems[0]
+        * weights[j]
+        * (
+            + pow(x_derivative, 2.)
+            + pow(y_derivative, 2.)
+            + y_derivative * TEMPERATURE_DIFFERENCE
+            + pow(0.5 * TEMPERATURE_DIFFERENCE, 2.)
+        );
+    }
+  }
+  memory_free(x_derivatives);
+  memory_free(y_derivatives);
+  output(THERMAL_DISSIPATION_FILE_NAME, step, time, 1, &value);
+  return 0;
+}
+
 int log_output(
     const size_t step,
     const double time,
     const double x_length,
     const double temperature_diffusivity,
-    const transform_t * const transform,
+    transform_t * const transform,
+    const legendre_polynomial_t * const legendre_polynomial,
+    const legendre_polynomial_transform_operators_t * const temperature_operators,
     const double * const spec_temperature
 ) {
   log_heat_flux_on_the_walls(step, time, x_length, temperature_diffusivity, transform, spec_temperature);
+  log_thermal_dissipation(step, time, x_length, temperature_diffusivity, transform, legendre_polynomial, temperature_operators, spec_temperature);
   return 0;
 }
