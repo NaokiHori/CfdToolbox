@@ -2,6 +2,7 @@ mod conservation;
 mod fourier_series;
 mod governing_equations;
 mod legendre_polynomials;
+mod metrics;
 mod numerical_methods;
 
 use komainu::{Expr, Vocabulary};
@@ -25,6 +26,8 @@ fn register_common_expressions(common: &Common, vocabulary: &mut Vocabulary) {
     vocabulary.symbol("temperature_diffusivity", r"\kappa");
     // other parameters
     vocabulary.symbol("x_length", "L_x");
+    vocabulary.symbol("y_length", "L_y");
+    vocabulary.symbol("original_temperature_symbol", r"T^{\prime}");
     vocabulary.symbol("original_temperature_difference", r"\Delta T^{\prime}");
     let velocity_symbol = vocabulary.symbol("velocity_symbol", "u");
     vocabulary.operator("velocity", 1, {
@@ -223,6 +226,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         "template/fourier_series.md",
         "output/fourier_series.md",
     )?;
+    metrics::exec(&vocabulary, "template/metrics.md", "output/metrics.md")?;
     vocabulary.check_unused()?;
     Ok(())
 }
