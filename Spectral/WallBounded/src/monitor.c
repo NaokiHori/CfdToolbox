@@ -10,6 +10,7 @@
 #define LOG_DIRECTORY "output/log/"
 #define HEAT_FLUX_FILE_NAME LOG_DIRECTORY "heat_flux.dat"
 #define HEAT_FLUX_VOLUME_FILE_NAME LOG_DIRECTORY "heat_flux_volume.dat"
+#define KINETIC_DISSIPATION_FILE_NAME LOG_DIRECTORY "kinetic_dissipation.dat"
 #define THERMAL_DISSIPATION_FILE_NAME LOG_DIRECTORY "thermal_dissipation.dat"
 
 static int initialize_file(
@@ -31,6 +32,7 @@ int monitor_initialize(
   initialize_file(HEAT_FLUX_FILE_NAME);
   initialize_file(HEAT_FLUX_VOLUME_FILE_NAME);
   initialize_file(THERMAL_DISSIPATION_FILE_NAME);
+  initialize_file(KINETIC_DISSIPATION_FILE_NAME);
   return 0;
 }
 
@@ -66,7 +68,6 @@ static int output(
 static int monitor_heat_flux_on_the_walls(
     const size_t step,
     const double time,
-    const double x_length,
     const double temperature_diffusivity,
     transform_t * const transform,
     const double * const spec_temperature
@@ -90,7 +91,7 @@ static int monitor_heat_flux_on_the_walls(
   }
   double heat_fluxes[2] = {0., 0.};
   for (size_t n = 0; n < 2; n++) {
-    heat_fluxes[n] = - temperature_diffusivity * x_length * (
+    heat_fluxes[n] = - temperature_diffusivity * (
         + 0.5 * TEMPERATURE_DIFFERENCE
         + gradients[n] / phys_nitems[0]
     );
@@ -143,7 +144,7 @@ static int monitor_heat_flux_in_the_volume(
   for (size_t j = 0; j < phys_nitems[1]; j++) {
     for (size_t i = 0; i < phys_nitems[0]; i++) {
       const size_t index = j * phys_nitems[0] + i;
-      advective -= 1. / Y_LENGTH
+      advective -= 1. / x_length / Y_LENGTH
         * x_length / phys_nitems[0]
         * weights[j]
         * streamfunction_x_derivative[index]
@@ -153,10 +154,80 @@ static int monitor_heat_flux_in_the_volume(
   memory_free(phys_temperature);
   memory_free(streamfunction_x_derivative);
   const double diffusive = - temperature_diffusivity
-    * x_length
     * TEMPERATURE_DIFFERENCE / Y_LENGTH;
   const double value = advective + diffusive;
   output(HEAT_FLUX_VOLUME_FILE_NAME, step, time, 1, &value);
+  return 0;
+}
+
+static int monitor_kinetic_dissipation(
+    const size_t step,
+    const double time,
+    const double x_length,
+    const double momentum_diffusivity,
+    transform_t * const transform,
+    const legendre_polynomial_t * const legendre_polynomial,
+    const legendre_polynomial_transform_operators_t * const streamfunction_operators,
+    const double * const spec_streamfunction
+) {
+  size_t spec_nitems[NDIMS] = {0};
+  size_t phys_nitems[NDIMS] = {0};
+  transform_get_spec_nitems(transform, spec_nitems);
+  transform_get_phys_nitems(transform, phys_nitems);
+  double * const xx_derivatives = memory_alloc(phys_nitems[0] * phys_nitems[1], sizeof(double));
+  double * const xy_derivatives = memory_alloc(phys_nitems[0] * phys_nitems[1], sizeof(double));
+  double * const yy_derivatives = memory_alloc(phys_nitems[0] * phys_nitems[1], sizeof(double));
+  differentiate_in_x(
+      x_length,
+      spec_nitems,
+      spec_streamfunction,
+      xx_derivatives
+  );
+  transform_backward(
+      transform,
+      streamfunction_operators->derivative,
+      xx_derivatives,
+      xy_derivatives
+  );
+  differentiate_in_x(
+      x_length,
+      spec_nitems,
+      xx_derivatives,
+      xx_derivatives
+  );
+  transform_backward(
+      transform,
+      streamfunction_operators->backward,
+      xx_derivatives,
+      xx_derivatives
+  );
+  transform_backward(
+      transform,
+      streamfunction_operators->derivative_2,
+      spec_streamfunction,
+      yy_derivatives
+  );
+  const double * const weights = legendre_polynomial->weights;
+  double value = 0.;
+  for (size_t j = 0; j < phys_nitems[1]; j++) {
+    for (size_t i = 0; i < phys_nitems[0]; i++) {
+      const double xx_derivative = xx_derivatives[j * phys_nitems[0] + i];
+      const double xy_derivative = xy_derivatives[j * phys_nitems[0] + i];
+      const double yy_derivative = yy_derivatives[j * phys_nitems[0] + i];
+      value += momentum_diffusivity
+        * x_length / phys_nitems[0]
+        * weights[j]
+        * (
+            + 1. * pow(xx_derivative, 2.)
+            + 2. * pow(xy_derivative, 2.)
+            + 1. * pow(yy_derivative, 2.)
+        );
+    }
+  }
+  memory_free(xx_derivatives);
+  memory_free(xy_derivatives);
+  memory_free(yy_derivatives);
+  output(KINETIC_DISSIPATION_FILE_NAME, step, time, 1, &value);
   return 0;
 }
 
@@ -224,6 +295,7 @@ int monitor(
     const double time,
     const double x_length,
     const double temperature_diffusivity,
+    const double momentum_diffusivity,
     transform_t * const transform,
     const legendre_polynomial_t * const legendre_polynomial,
     const legendre_polynomial_transform_operators_t * const temperature_operators,
@@ -234,7 +306,6 @@ int monitor(
   monitor_heat_flux_on_the_walls(
       step,
       time,
-      x_length,
       temperature_diffusivity,
       transform,
       spec_temperature
@@ -249,6 +320,16 @@ int monitor(
       temperature_operators,
       streamfunction_operators,
       spec_temperature,
+      spec_streamfunction
+  );
+  monitor_kinetic_dissipation(
+      step,
+      time,
+      x_length,
+      momentum_diffusivity,
+      transform,
+      legendre_polynomial,
+      streamfunction_operators,
       spec_streamfunction
   );
   monitor_thermal_dissipation(

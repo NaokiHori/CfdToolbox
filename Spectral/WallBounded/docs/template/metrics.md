@@ -2,12 +2,17 @@
 
 ## Heat flux
 
-Heat flux ${{ heat_flux }}$, which is a function of ${{ y }}$, is computed as
+Heat flux ${{ heat_flux }}$, which is a rate of heat transfer per unit cross-section, is computed as
 
 ```math
 {{
   heat_flux
   =
+  fraction(
+    1,
+    x_length
+  )
+  *
   indefinite_integral(
     -
     partial_derivative(phys_streamfunction_symbol, x)
@@ -22,14 +27,14 @@ Heat flux ${{ heat_flux }}$, which is a function of ${{ y }}$, is computed as
 }}.
 ```
 
-Its averaged quantity:
+Its ${{ y }}$-averaged quantity:
 
 ```math
 \begin{aligned}
 {{
   fraction(
     1,
-    y_length
+    x_length * y_length
   )
   *
   indefinite_integral(
@@ -41,7 +46,7 @@ Its averaged quantity:
 {{
   fraction(
     1,
-    y_length
+    x_length * y_length
   )
   *
   indefinite_integral(
@@ -64,7 +69,7 @@ Its averaged quantity:
   -
   fraction(
     1,
-    y_length
+    x_length * y_length
   )
   *
   indefinite_integral(
@@ -79,7 +84,7 @@ Its averaged quantity:
   -
   fraction(
     1,
-    y_length
+    x_length * y_length
   )
   *
   temperature_diffusivity
@@ -121,7 +126,7 @@ the advective contribution leads to
 {{
   fraction(
     1,
-    y_length
+    x_length * y_length
   )
   *
   indefinite_integral(
@@ -147,7 +152,7 @@ the advective contribution leads to
   -
   fraction(
     1,
-    y_length
+    x_length * y_length
   )
   *
   indefinite_integral(
@@ -171,8 +176,6 @@ The diffusive contribution leads to
   -
   temperature_diffusivity
   *
-  x_length
-  *
   fraction(
     original_temperature_difference,
     y_length
@@ -182,12 +185,30 @@ The diffusive contribution leads to
 
 which is equal to the conductive heat flux (in the absence of advective effect).
 
-On the walls (${{ y = -1 }}$ or ${{ y = 1 }}$), by expanding the temperature field, the advective contribution yields
+On the walls (${{ y = -1 }}$ or ${{ y = 1 }}$), we have
 
 ```math
 {{
   -
   temperature_diffusivity
+  *
+  fraction(
+    1,
+    x_length
+  )
+  *
+  indefinite_integral(
+    partial_derivative(phys_temperature_symbol, y),
+    x
+  )
+  =
+  -
+  temperature_diffusivity
+  *
+  fraction(
+    1,
+    x_length
+  )
   *
   indefinite_integral(
     sum_over(
@@ -209,6 +230,11 @@ On the walls (${{ y = -1 }}$ or ${{ y = 1 }}$), by expanding the temperature fie
   {{
     -
     temperature_diffusivity
+    *
+    fraction(
+      1,
+      x_length
+    )
     *
     indefinite_integral(
       sum_over(
@@ -236,6 +262,11 @@ On the walls (${{ y = -1 }}$ or ${{ y = 1 }}$), by expanding the temperature fie
   {{
     -
     temperature_diffusivity
+    *
+    fraction(
+      1,
+      x_length
+    )
     *
     indefinite_integral(
       sum_over(
@@ -272,8 +303,6 @@ Due to the periodicity, Fourier series are zero except ${{ k = 0 }}$, giving:
     -
     temperature_diffusivity
     *
-    x_length
-    *
     (
       fraction(
         original_temperature_difference,
@@ -299,8 +328,6 @@ Due to the periodicity, Fourier series are zero except ${{ k = 0 }}$, giving:
   {{
     -
     temperature_diffusivity
-    *
-    x_length
     *
     (
       fraction(
@@ -400,6 +427,52 @@ In the absence of advective effect, the thermal dissipation leads to
   (
     fraction(original_temperature_difference, 2)
   )^2
+}}.
+```
+
+## Kinetic dissipation
+
+Kinetic dissipation ${{ kinetic_dissipation }}$ is
+
+```math
+{{
+  indefinite_integral(
+    indefinite_integral(
+      momentum_diffusivity
+      *
+      (
+        (
+          partial_derivative_operator(
+            partial_derivative(phys_streamfunction_symbol, y),
+            x
+          )
+        )^2
+        +
+        (
+          partial_derivative_operator(
+            partial_derivative(phys_streamfunction_symbol, y),
+            y
+          )
+        )^2
+        +
+        (
+          partial_derivative_operator(
+            - partial_derivative(phys_streamfunction_symbol, x),
+            x
+          )
+        )^2
+        +
+        (
+          partial_derivative_operator(
+            - partial_derivative(phys_streamfunction_symbol, x),
+            y
+          )
+        )^2
+      ),
+      x
+    ),
+    y
+  )
 }}.
 ```
 

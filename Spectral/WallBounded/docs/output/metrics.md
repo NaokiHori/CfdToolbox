@@ -3,21 +3,21 @@
 
 ## Heat flux
 
-Heat flux ${J}$, which is a function of ${y}$, is computed as
+Heat flux ${J}$, which is a rate of heat transfer per unit cross-section, is computed as
 
 ```math
-{J} = {\int \left( - \frac{\partial {\psi}}{\partial {x}} {T^{\prime}} - {\kappa} \frac{\partial {T^{\prime}}}{\partial {y}} \right) d{x}}.
+{J} = \frac{1}{{L_x}} \left( {\int \left( - \frac{\partial {\psi}}{\partial {x}} {T^{\prime}} - {\kappa} \frac{\partial {T^{\prime}}}{\partial {y}} \right) d{x}} \right).
 ```
 
-Its averaged quantity:
+Its ${y}$-averaged quantity:
 
 ```math
 \begin{aligned}
-\frac{1}{{L_y}} \left( {\int {J} d{y}} \right)
+\frac{1}{{L_x} {L_y}} \left( {\int {J} d{y}} \right)
 & =
-\frac{1}{{L_y}} \left( {\int {\int \left( - \frac{\partial {\psi}}{\partial {x}} {T^{\prime}} - {\kappa} \frac{\partial {T^{\prime}}}{\partial {y}} \right) d{x}} d{y}} \right) \\
+\frac{1}{{L_x} {L_y}} \left( {\int {\int \left( - \frac{\partial {\psi}}{\partial {x}} {T^{\prime}} - {\kappa} \frac{\partial {T^{\prime}}}{\partial {y}} \right) d{x}} d{y}} \right) \\
 & =
-- \frac{1}{{L_y}} \left( {\int {\int \frac{\partial {\psi}}{\partial {x}} {T^{\prime}} d{x}} d{y}} \right) - \frac{1}{{L_y}} {\kappa} {\left[ {\int {T^{\prime}} d{x}} \right]_{- 1}^{1}}
+- \frac{1}{{L_x} {L_y}} \left( {\int {\int \frac{\partial {\psi}}{\partial {x}} {T^{\prime}} d{x}} d{y}} \right) - \frac{1}{{L_x} {L_y}} {\kappa} {\left[ {\int {T^{\prime}} d{x}} \right]_{- 1}^{1}}
 \end{aligned}
 ```
 
@@ -32,7 +32,7 @@ Since the temperature field is decomposed in this project:
 the advective contribution leads to
 
 ```math
-\frac{1}{{L_y}} \left( {\int {\int \left( - \frac{\partial {\psi}}{\partial {x}} {T} - \frac{\partial {\psi}}{\partial {x}} \frac{{\Delta T^{\prime}}}{2} {y} \right) d{x}} d{y}} \right) = - \frac{1}{{L_y}} \left( {\int {\int \frac{\partial {\psi}}{\partial {x}} {T} d{x}} d{y}} \right),
+\frac{1}{{L_x} {L_y}} \left( {\int {\int \left( - \frac{\partial {\psi}}{\partial {x}} {T} - \frac{\partial {\psi}}{\partial {x}} \frac{{\Delta T^{\prime}}}{2} {y} \right) d{x}} d{y}} \right) = - \frac{1}{{L_x} {L_y}} \left( {\int {\int \frac{\partial {\psi}}{\partial {x}} {T} d{x}} d{y}} \right),
 ```
 
 where the second term disappears due to the periodic boundary condition in ${x}$.
@@ -40,21 +40,21 @@ where the second term disappears due to the periodic boundary condition in ${x}$
 The diffusive contribution leads to
 
 ```math
-- {\kappa} {L_x} \frac{{\Delta T^{\prime}}}{{L_y}},
+- {\kappa} \frac{{\Delta T^{\prime}}}{{L_y}},
 ```
 
 which is equal to the conductive heat flux (in the absence of advective effect).
 
-On the walls (${y} = - 1$ or ${y} = 1$), by expanding the temperature field, the advective contribution yields
+On the walls (${y} = - 1$ or ${y} = 1$), we have
 
 ```math
-- {\kappa} \left( {\int {\sum_{{k}} {\sum_{{l}} {{\tau}_{{k}, {l}}} {{F}_{{k}}} {{{Q}_{{l}}}^{\left( 1 \right)}}}} d{x}} \right)
+- {\kappa} \frac{1}{{L_x}} \left( {\int \frac{\partial {T}}{\partial {y}} d{x}} \right) = - {\kappa} \frac{1}{{L_x}} \left( {\int {\sum_{{k}} {\sum_{{l}} {{\tau}_{{k}, {l}}} {{F}_{{k}}} {{{Q}_{{l}}}^{\left( 1 \right)}}}} d{x}} \right)
 =
 \begin{cases}
-  - {\kappa} \left( {\int {\sum_{{k}} {\sum_{{l}} {{\tau}_{{k}, {l}}} {{F}_{{k}}} {{\left( - 1 \right)}^{{l}}} \left( 2 {l} + 3 \right)}} d{x}} \right)
+  - {\kappa} \frac{1}{{L_x}} \left( {\int {\sum_{{k}} {\sum_{{l}} {{\tau}_{{k}, {l}}} {{F}_{{k}}} {{\left( - 1 \right)}^{{l}}} \left( 2 {l} + 3 \right)}} d{x}} \right)
   &
   y = - 1, \\
-  - {\kappa} \left( {\int {\sum_{{k}} {\sum_{{l}} - {{\tau}_{{k}, {l}}} {{F}_{{k}}} \left( 2 {l} + 3 \right)}} d{x}} \right)
+  - {\kappa} \frac{1}{{L_x}} \left( {\int {\sum_{{k}} {\sum_{{l}} - {{\tau}_{{k}, {l}}} {{F}_{{k}}} \left( 2 {l} + 3 \right)}} d{x}} \right)
   &
   y = 1.
 \end{cases}
@@ -66,10 +66,10 @@ Due to the periodicity, Fourier series are zero except ${k} = 0$, giving:
 {J}
 =
 \begin{cases}
-  - {\kappa} {L_x} \left( \frac{{\Delta T^{\prime}}}{2} + {\sum_{{l}} {{\left( - 1 \right)}^{{l}}} \left( 2 {l} + 3 \right) {{\tau}_{0, {l}}}} \right)
+  - {\kappa} \left( \frac{{\Delta T^{\prime}}}{2} + {\sum_{{l}} {{\left( - 1 \right)}^{{l}}} \left( 2 {l} + 3 \right) {{\tau}_{0, {l}}}} \right)
   &
   y = - 1, \\
-  - {\kappa} {L_x} \left( \frac{{\Delta T^{\prime}}}{2} - {\sum_{{l}} \left( 2 {l} + 3 \right) {{\tau}_{0, {l}}}} \right)
+  - {\kappa} \left( \frac{{\Delta T^{\prime}}}{2} - {\sum_{{l}} \left( 2 {l} + 3 \right) {{\tau}_{0, {l}}}} \right)
   &
   y = 1.
 \end{cases}
@@ -77,7 +77,7 @@ Due to the periodicity, Fourier series are zero except ${k} = 0$, giving:
 
 ## Thermal dissipation
 
-Thermal dissipation ${\epsilon_T}$ is
+Thermal dissipation ${{\epsilon}_{{T}}}$ is
 
 ```math
 {\int {\int {\kappa} \left( {{\left( \frac{\partial {T^{\prime}}}{\partial {x}} \right)}^{2}} + {{\left( \frac{\partial {T^{\prime}}}{\partial {y}} \right)}^{2}} \right) d{x}} d{y}} = {\int {\int {\kappa} \left( {{\left( \frac{\partial {T}}{\partial {x}} \right)}^{2}} + {{\left( \frac{\partial {T}}{\partial {y}} \right)}^{2}} + \frac{\partial {T}}{\partial {y}} {\Delta T^{\prime}} + {{\left( \frac{{\Delta T^{\prime}}}{2} \right)}^{2}} \right) d{x}} d{y}}.
@@ -87,5 +87,13 @@ In the absence of advective effect, the thermal dissipation leads to
 
 ```math
 {\int {\int {\kappa} {{\left( \frac{{\Delta T^{\prime}}}{2} \right)}^{2}} d{x}} d{y}} = {\kappa} {L_x} {L_y} {{\left( \frac{{\Delta T^{\prime}}}{2} \right)}^{2}}.
+```
+
+## Kinetic dissipation
+
+Kinetic dissipation ${{\epsilon}_{{\psi}}}$ is
+
+```math
+{\int {\int {\nu} \left( {{\left( \frac{\partial}{\partial {x}} \left( \frac{\partial {\psi}}{\partial {y}} \right) \right)}^{2}} + {{\left( \frac{\partial}{\partial {y}} \left( \frac{\partial {\psi}}{\partial {y}} \right) \right)}^{2}} + {{\left( \frac{\partial}{\partial {x}} \left( - \frac{\partial {\psi}}{\partial {x}} \right) \right)}^{2}} + {{\left( \frac{\partial}{\partial {y}} \left( - \frac{\partial {\psi}}{\partial {x}} \right) \right)}^{2}} \right) d{x}} d{y}}.
 ```
 

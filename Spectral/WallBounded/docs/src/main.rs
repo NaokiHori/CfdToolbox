@@ -226,7 +226,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         "template/fourier_series.md",
         "output/fourier_series.md",
     )?;
-    metrics::exec(&vocabulary, "template/metrics.md", "output/metrics.md")?;
+    metrics::exec(
+        &vocabulary,
+        &common,
+        "template/metrics.md",
+        "output/metrics.md",
+    )?;
     vocabulary.check_unused()?;
     Ok(())
 }
