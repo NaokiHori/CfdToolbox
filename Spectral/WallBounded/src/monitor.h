@@ -1,15 +1,15 @@
-#if !defined(LOG_H)
-#define LOG_H
+#if !defined(MONITOR_H)
+#define MONITOR_H
 
 #include <stddef.h>
 #include "legendre_polynomial.h"
 #include "transform.h"
 
-extern int log_initialize(
+extern int monitor_initialize(
     void
 );
 
-extern int log_output(
+extern int monitor(
     const size_t step,
     const double time,
     const double x_length,
@@ -20,4 +20,4 @@ extern int log_output(
     const double * const spec_temperature
 );
 
-#endif // LOG_H
+#endif // MONITOR_H

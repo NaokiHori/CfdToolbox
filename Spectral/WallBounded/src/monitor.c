@@ -5,7 +5,7 @@
 #include "legendre_polynomial.h"
 #include "memory.h"
 #include "parameter.h"
-#include "./log.h"
+#include "./monitor.h"
 
 #define LOG_DIRECTORY "output/log/"
 #define HEAT_FLUX_FILE_NAME LOG_DIRECTORY "heat_flux.dat"
@@ -24,7 +24,7 @@ static int initialize_file(
   return 0;
 }
 
-int log_initialize(
+int monitor_initialize(
     void
 ) {
   initialize_file(HEAT_FLUX_FILE_NAME);
@@ -61,7 +61,7 @@ static int output(
   return 0;
 }
 
-static int log_heat_flux_on_the_walls(
+static int monitor_heat_flux_on_the_walls(
     const size_t step,
     const double time,
     const double x_length,
@@ -97,7 +97,7 @@ static int log_heat_flux_on_the_walls(
   return 0;
 }
 
-static int log_thermal_dissipation(
+static int monitor_thermal_dissipation(
     const size_t step,
     const double time,
     const double x_length,
@@ -156,7 +156,7 @@ static int log_thermal_dissipation(
   return 0;
 }
 
-int log_output(
+int monitor(
     const size_t step,
     const double time,
     const double x_length,
@@ -166,7 +166,7 @@ int log_output(
     const legendre_polynomial_transform_operators_t * const temperature_operators,
     const double * const spec_temperature
 ) {
-  log_heat_flux_on_the_walls(step, time, x_length, temperature_diffusivity, transform, spec_temperature);
-  log_thermal_dissipation(step, time, x_length, temperature_diffusivity, transform, legendre_polynomial, temperature_operators, spec_temperature);
+  monitor_heat_flux_on_the_walls(step, time, x_length, temperature_diffusivity, transform, spec_temperature);
+  monitor_thermal_dissipation(step, time, x_length, temperature_diffusivity, transform, legendre_polynomial, temperature_operators, spec_temperature);
   return 0;
 }

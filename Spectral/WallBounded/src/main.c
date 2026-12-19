@@ -10,7 +10,7 @@
 #include "transform.h"
 #include "./flow_solver.h"
 #include "./integrate.h"
-#include "./log.h"
+#include "./monitor.h"
 #include "./save.h"
 #include "./scheduler.h"
 #include "./visualize.h"
@@ -30,14 +30,14 @@ int main(
   const double Pr = 1.;
   // duration and frequency
   const double time_max = 1.e+2;
-  scheduler_t * log_scheduler = NULL;
+  scheduler_t * monitor_scheduler = NULL;
   scheduler_t * save_scheduler = NULL;
   scheduler_t * visualize_scheduler = NULL;
   if (0 != scheduler_initialize(
       (scheduler_initialize_arguments_t){
         .frequency = 5.e-1,
       },
-      &log_scheduler
+      &monitor_scheduler
   )) {
     return 1;
   }
@@ -186,14 +186,14 @@ int main(
       break;
     }
     // post processing
-    double log_next = INFINITY;
-    scheduler_get_next(log_scheduler, &log_next);
-    if (log_next < time) {
+    double monitor_next = INFINITY;
+    scheduler_get_next(monitor_scheduler, &monitor_next);
+    if (monitor_next < time) {
       static size_t index = 0;
-      if (0 == index && 0 != log_initialize()) {
+      if (0 == index && 0 != monitor_initialize()) {
         return 1;
       }
-      log_output(
+      monitor(
           step,
           time,
           x_length,
@@ -205,7 +205,7 @@ int main(
       );
       printf("%zu % .4e % .4e\n", step, time, dt);
       index += 1;
-      scheduler_update_next(log_scheduler);
+      scheduler_update_next(monitor_scheduler);
     }
     double save_next = INFINITY;
     scheduler_get_next(save_scheduler, &save_next);
@@ -238,7 +238,7 @@ int main(
   flow_solver_finalize(&flow_solver);
   transform_finalize(&transform);
   legendre_polynomial_finalize(&legendre_polynomial);
-  scheduler_finalize(&log_scheduler);
+  scheduler_finalize(&monitor_scheduler);
   scheduler_finalize(&save_scheduler);
   scheduler_finalize(&visualize_scheduler);
   visualizer_finalize(&visualizer);
