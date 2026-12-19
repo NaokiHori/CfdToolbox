@@ -35,7 +35,7 @@ int main(
   scheduler_t * visualize_scheduler = NULL;
   if (0 != scheduler_initialize(
       (scheduler_initialize_arguments_t){
-        .frequency = 5.e-1,
+        .frequency = 1.e+0,
       },
       &monitor_scheduler
   )) {
@@ -43,7 +43,7 @@ int main(
   }
   if (0 != scheduler_initialize(
       (scheduler_initialize_arguments_t){
-        .frequency = 1.e+1,
+        .frequency = 5.e+1,
       },
       &save_scheduler
   )) {
@@ -201,7 +201,9 @@ int main(
           transform,
           &legendre_polynomial,
           &temperature_legendre_polynomial_transform_operators,
-          spec_temperature
+          &streamfunction_legendre_polynomial_transform_operators,
+          spec_temperature,
+          spec_streamfunction
       );
       printf("%zu % .4e % .4e\n", step, time, dt);
       index += 1;

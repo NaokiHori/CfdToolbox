@@ -9,6 +9,7 @@
 
 #define LOG_DIRECTORY "output/log/"
 #define HEAT_FLUX_FILE_NAME LOG_DIRECTORY "heat_flux.dat"
+#define HEAT_FLUX_VOLUME_FILE_NAME LOG_DIRECTORY "heat_flux_volume.dat"
 #define THERMAL_DISSIPATION_FILE_NAME LOG_DIRECTORY "thermal_dissipation.dat"
 
 static int initialize_file(
@@ -28,6 +29,7 @@ int monitor_initialize(
     void
 ) {
   initialize_file(HEAT_FLUX_FILE_NAME);
+  initialize_file(HEAT_FLUX_VOLUME_FILE_NAME);
   initialize_file(THERMAL_DISSIPATION_FILE_NAME);
   return 0;
 }
@@ -94,6 +96,67 @@ static int monitor_heat_flux_on_the_walls(
     );
   }
   output(HEAT_FLUX_FILE_NAME, step, time, 2, heat_fluxes);
+  return 0;
+}
+
+static int monitor_heat_flux_in_the_volume(
+    const size_t step,
+    const double time,
+    const double x_length,
+    const double temperature_diffusivity,
+    transform_t * const transform,
+    const legendre_polynomial_t * const legendre_polynomial,
+    const legendre_polynomial_transform_operators_t * const temperature_operators,
+    const legendre_polynomial_transform_operators_t * const streamfunction_operators,
+    const double * const spec_temperature,
+    const double * const spec_streamfunction
+) {
+  size_t spec_nitems[NDIMS] = {0};
+  size_t phys_nitems[NDIMS] = {0};
+  transform_get_spec_nitems(transform, spec_nitems);
+  transform_get_phys_nitems(transform, phys_nitems);
+  double * const phys_temperature = memory_alloc(phys_nitems[0] * phys_nitems[1], sizeof(double));
+  double * const streamfunction_x_derivative = memory_alloc(phys_nitems[0] * phys_nitems[1], sizeof(double));
+  // temperature
+  transform_backward(
+      transform,
+      temperature_operators->backward,
+      spec_temperature,
+      phys_temperature
+  );
+  // x-differentiated streamfunction
+  differentiate_in_x(
+      x_length,
+      spec_nitems,
+      spec_streamfunction,
+      streamfunction_x_derivative
+  );
+  transform_backward(
+      transform,
+      streamfunction_operators->backward,
+      streamfunction_x_derivative,
+      streamfunction_x_derivative
+  );
+  // integrate advective contribution
+  const double * const weights = legendre_polynomial->weights;
+  double advective = 0.;
+  for (size_t j = 0; j < phys_nitems[1]; j++) {
+    for (size_t i = 0; i < phys_nitems[0]; i++) {
+      const size_t index = j * phys_nitems[0] + i;
+      advective -= 1. / Y_LENGTH
+        * x_length / phys_nitems[0]
+        * weights[j]
+        * streamfunction_x_derivative[index]
+        * phys_temperature[index];
+    }
+  }
+  memory_free(phys_temperature);
+  memory_free(streamfunction_x_derivative);
+  const double diffusive = - temperature_diffusivity
+    * x_length
+    * TEMPERATURE_DIFFERENCE / Y_LENGTH;
+  const double value = advective + diffusive;
+  output(HEAT_FLUX_VOLUME_FILE_NAME, step, time, 1, &value);
   return 0;
 }
 
@@ -164,9 +227,39 @@ int monitor(
     transform_t * const transform,
     const legendre_polynomial_t * const legendre_polynomial,
     const legendre_polynomial_transform_operators_t * const temperature_operators,
-    const double * const spec_temperature
+    const legendre_polynomial_transform_operators_t * const streamfunction_operators,
+    const double * const spec_temperature,
+    const double * const spec_streamfunction
 ) {
-  monitor_heat_flux_on_the_walls(step, time, x_length, temperature_diffusivity, transform, spec_temperature);
-  monitor_thermal_dissipation(step, time, x_length, temperature_diffusivity, transform, legendre_polynomial, temperature_operators, spec_temperature);
+  monitor_heat_flux_on_the_walls(
+      step,
+      time,
+      x_length,
+      temperature_diffusivity,
+      transform,
+      spec_temperature
+  );
+  monitor_heat_flux_in_the_volume(
+      step,
+      time,
+      x_length,
+      temperature_diffusivity,
+      transform,
+      legendre_polynomial,
+      temperature_operators,
+      streamfunction_operators,
+      spec_temperature,
+      spec_streamfunction
+  );
+  monitor_thermal_dissipation(
+      step,
+      time,
+      x_length,
+      temperature_diffusivity,
+      transform,
+      legendre_polynomial,
+      temperature_operators,
+      spec_temperature
+  );
   return 0;
 }

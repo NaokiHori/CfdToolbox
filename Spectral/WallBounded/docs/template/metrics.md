@@ -1,22 +1,103 @@
 # Metrics
 
-## Heat flux on the walls
+## Heat flux
 
-Heat flux on the walls ${{ heat_flux_on_the_walls_symbol }}$ is
+Heat flux ${{ heat_flux }}$, which is a function of ${{ y }}$, is computed as
 
 ```math
 {{
-  -
+  heat_flux
+  =
   indefinite_integral(
+    -
+    partial_derivative(phys_streamfunction_symbol, x)
+    *
+    original_temperature_symbol
+    -
     temperature_diffusivity
     *
     partial_derivative(original_temperature_symbol, y),
     x
   )
-}}
+}}.
 ```
 
-evaluated at ${{ y = - 1 }}$ or ${{ y = 1 }}$.
+Its averaged quantity:
+
+```math
+\begin{aligned}
+{{
+  fraction(
+    1,
+    y_length
+  )
+  *
+  indefinite_integral(
+    heat_flux,
+    y
+  )
+}}
+& =
+{{
+  fraction(
+    1,
+    y_length
+  )
+  *
+  indefinite_integral(
+    indefinite_integral(
+      -
+      partial_derivative(phys_streamfunction_symbol, x)
+      *
+      original_temperature_symbol
+      -
+      temperature_diffusivity
+      *
+      partial_derivative(original_temperature_symbol, y),
+      x
+    ),
+    y
+  )
+}} \\
+& =
+{{
+  -
+  fraction(
+    1,
+    y_length
+  )
+  *
+  indefinite_integral(
+    indefinite_integral(
+      partial_derivative(phys_streamfunction_symbol, x)
+      *
+      original_temperature_symbol,
+      x
+    ),
+    y
+  )
+  -
+  fraction(
+    1,
+    y_length
+  )
+  *
+  temperature_diffusivity
+  *
+  evaluated_between(
+    indefinite_integral(
+      original_temperature_symbol,
+      x
+    ),
+    - 1,
+    1
+  )
+}}
+\end{aligned}
+```
+
+can be used to evaluate the heat flux enhancement of the system.
+
 Since the temperature field is decomposed in this project:
 
 ```math
@@ -34,7 +115,56 @@ Since the temperature field is decomposed in this project:
 }},
 ```
 
-the heat flux leads to
+the advective contribution leads to
+
+```math
+{{
+  fraction(
+    1,
+    y_length
+  )
+  *
+  indefinite_integral(
+    indefinite_integral(
+      -
+      partial_derivative(phys_streamfunction_symbol, x)
+      *
+      phys_temperature_symbol
+      -
+      partial_derivative(phys_streamfunction_symbol, x)
+      *
+      fraction(
+        original_temperature_difference,
+        2
+      )
+      *
+      y,
+      x
+    ),
+    y
+  )
+  =
+  -
+  fraction(
+    1,
+    y_length
+  )
+  *
+  indefinite_integral(
+    indefinite_integral(
+      partial_derivative(phys_streamfunction_symbol, x)
+      *
+      phys_temperature_symbol,
+      x
+    ),
+    y
+  )
+}},
+```
+
+where the second term disappears due to the periodic boundary condition in ${{ x }}$.
+
+The diffusive contribution leads to
 
 ```math
 {{
@@ -45,20 +175,14 @@ the heat flux leads to
   *
   fraction(
     original_temperature_difference,
-    2
-  )
-  -
-  indefinite_integral(
-    temperature_diffusivity
-    *
-    partial_derivative(phys_temperature_symbol, y),
-    x
+    y_length
   )
 }},
 ```
 
-where the first and the second terms denote the conductive and the advective contributions, respectively.
-By expanding the temperature field, the advective contribution yields
+which is equal to the conductive heat flux (in the absence of advective effect).
+
+On the walls (${{ y = -1 }}$ or ${{ y = 1 }}$), by expanding the temperature field, the advective contribution yields
 
 ```math
 {{
@@ -140,7 +264,7 @@ Due to the periodicity, Fourier series are zero except ${{ k = 0 }}$, giving:
 
 ```math
 {{
-  heat_flux_on_the_walls_symbol
+  heat_flux
 }}
 =
 \begin{cases}
@@ -197,22 +321,6 @@ Due to the periodicity, Fourier series are zero except ${{ k = 0 }}$, giving:
   &
   y = 1.
 \end{cases}
-```
-
-Note that the conductive heat flux (no advective effect) is given by
-
-```math
-{{
-  -
-  temperature_diffusivity
-  *
-  x_length
-  *
-  fraction(
-    original_temperature_difference,
-    y_length
-  )
-}}.
 ```
 
 ## Thermal dissipation

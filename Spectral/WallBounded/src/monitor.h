@@ -17,7 +17,9 @@ extern int monitor(
     transform_t * const transform,
     const legendre_polynomial_t * const legendre_polynomial,
     const legendre_polynomial_transform_operators_t * const temperature_operators,
-    const double * const spec_temperature
+    const legendre_polynomial_transform_operators_t * const streamfunction_operators,
+    const double * const spec_temperature,
+    const double * const spec_streamfunction
 );
 
 #endif // MONITOR_H
