@@ -29,7 +29,7 @@ int main(
   const double Ra = 1.e+4;
   const double Pr = 1.;
   // duration and frequency
-  const double time_max = 1.e+2;
+  const double time_max = 5.e+2;
   scheduler_t * monitor_scheduler = NULL;
   scheduler_t * save_scheduler = NULL;
   scheduler_t * visualize_scheduler = NULL;
@@ -198,6 +198,7 @@ int main(
           time,
           x_length,
           temperature_diffusivity,
+          momentum_diffusivity,
           transform,
           &legendre_polynomial,
           &temperature_legendre_polynomial_transform_operators,
