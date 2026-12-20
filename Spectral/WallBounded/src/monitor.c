@@ -76,8 +76,8 @@ static int monitor_heat_flux_on_the_walls(
   size_t phys_nitems[NDIMS] = {0};
   transform_get_spec_nitems(transform, spec_nitems);
   transform_get_phys_nitems(transform, phys_nitems);
-  // heat flux integrated on the walls
-  double gradients[2] = {0., 0.};
+#define N_WALLS 2
+  double gradients[N_WALLS] = {0., 0.};
   for (size_t j = 0; j < spec_nitems[1]; j++) {
     size_t k = 0;
     if (0 != legendre_polynomial_to_wavenumber(spec_nitems[1], j, &k)) {
@@ -89,14 +89,15 @@ static int monitor_heat_flux_on_the_walls(
     gradients[0] += value * factor * (0 == k % 2 ? + 1. : - 1.);
     gradients[1] -= value * factor;
   }
-  double heat_fluxes[2] = {0., 0.};
-  for (size_t n = 0; n < 2; n++) {
+  double heat_fluxes[N_WALLS] = {0., 0.};
+  for (size_t n = 0; n < N_WALLS; n++) {
     heat_fluxes[n] = - temperature_diffusivity * (
-        + 0.5 * TEMPERATURE_DIFFERENCE
+        + TEMPERATURE_DIFFERENCE / Y_LENGTH
         + gradients[n] / phys_nitems[0]
     );
   }
-  output(HEAT_FLUX_FILE_NAME, step, time, 2, heat_fluxes);
+  output(HEAT_FLUX_FILE_NAME, step, time, N_WALLS, heat_fluxes);
+#undef N_WALLS
   return 0;
 }
 
@@ -280,7 +281,7 @@ static int monitor_thermal_dissipation(
             + pow(x_derivative, 2.)
             + pow(y_derivative, 2.)
             + y_derivative * TEMPERATURE_DIFFERENCE
-            + pow(0.5 * TEMPERATURE_DIFFERENCE, 2.)
+            + pow(TEMPERATURE_DIFFERENCE / Y_LENGTH, 2.)
         );
     }
   }

@@ -73,7 +73,7 @@ int streamfunction_compute_shift(
         const double inner_upper_diagonal_value = spec_nitems_per_parity - 2 < j
           ? 0.
           : *(local_spec_streamfunction + 1);
-        *local_spec_shifted = 0.5 * TEMPERATURE_DIFFERENCE * (
+        *local_spec_shifted = TEMPERATURE_DIFFERENCE / Y_LENGTH * (
             + outer_lower_diagonals[j] * outer_lower_diagonal_value
             + inner_lower_diagonals[j] * inner_lower_diagonal_value
             + main_diagonals[j] * main_diagonal_value
