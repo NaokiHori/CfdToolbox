@@ -1,6 +1,6 @@
 # Metrics
 
-In this part we assume flow fields being statistically-steady.
+In this part we assume flow fields being statistically steady; namely, all quantities in this section are assumed to be time-averaged.
 
 ## Heat flux
 
@@ -360,6 +360,10 @@ Due to the periodicity, Fourier series are zero except ${{ k = 0 }}$, giving:
 \end{cases}
 ```
 
+We note that these quantities are evaluated in a point-wise manner, which is outside of the weak form formulation.
+As a consequence, agreement with the rest of the ${{ nusselt_number }}$ definitions is not guaranteed.
+The difference comes from the higher-degree contributions the wall values additionally contain, which decays exponentially with the number of ${{ y }}$ modes.
+
 ## Thermal dissipation
 
 Thermal dissipation ${{ thermal_dissipation }}$ is
@@ -486,7 +490,7 @@ In the conductive state, the domain-integrated kinetic dissipation is 0.
 
 ## Nusselt number
 
-Nusselt number ${{ nusselt_number }}$ is defined as the enhancement of the heat flux:
+Nusselt number ${{ nusselt_number }}$ is the ratio of the heat flux to the conductive one:
 
 ```math
 \begin{aligned}

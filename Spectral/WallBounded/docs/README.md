@@ -7,3 +7,5 @@
 1. [Conservation](./output/conservation.md)
 1. [Metrics](./output/metrics.md)
 
+Note: we assume $L_y = 2$ in this project.
+
