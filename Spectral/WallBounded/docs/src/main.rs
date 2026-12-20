@@ -15,9 +15,12 @@ struct Common {
     phys_streamfunction_symbol: Expr,
     spec_temperature_symbol: Expr,
     spec_streamfunction_symbol: Expr,
+    fourier_symbol: Expr,
+    temperature_basis_symbol: Expr,
+    streamfunction_basis_symbol: Expr,
 }
 
-fn register_common_expressions(common: &Common, vocabulary: &mut Vocabulary) {
+fn register_common_expressions(vocabulary: &mut Vocabulary) {
     // constants
     vocabulary.symbol("pi", r"\pi");
     vocabulary.symbol("imaginary_unit", "i");
@@ -71,7 +74,18 @@ fn register_common_expressions(common: &Common, vocabulary: &mut Vocabulary) {
         let laplacian_symbol = laplacian_symbol.clone();
         move |args| &laplacian_symbol * &args[0]
     });
-    // field
+    let kronecker_delta_symbol = vocabulary.symbol("kronecker_delta_symbol", r"\delta");
+    vocabulary.operator("kronecker_delta", 2, {
+        let kronecker_delta_symbol = kronecker_delta_symbol.clone();
+        move |args| Expr::subscript(&kronecker_delta_symbol, Expr::list([&args[0], &args[1]]))
+    });
+    let exponential_symbol = vocabulary.symbol("exponential_symbol", r"\exp");
+    vocabulary.operator("exponential", 1, {
+        move |args| Expr::function(&exponential_symbol, args)
+    });
+}
+
+fn register_common_expressions_2d(common: &Common, vocabulary: &mut Vocabulary) {
     vocabulary.operator("spec_temperature", 2, {
         let spec_temperature_symbol = common.spec_temperature_symbol.clone();
         move |args| Expr::subscript(&spec_temperature_symbol, Expr::list([&args[0], &args[1]]))
@@ -135,51 +149,47 @@ fn register_common_expressions(common: &Common, vocabulary: &mut Vocabulary) {
             )
         }
     });
-    // basis functions
-    let x_basis_symbol = vocabulary.symbol("x_basis_symbol", "F");
     vocabulary.operator("x_basis", 1, {
-        let x_basis_symbol = x_basis_symbol.clone();
+        let x_basis_symbol = common.fourier_symbol.clone();
         move |args| Expr::subscript(&x_basis_symbol, &args[0])
     });
-    let temperature_y_basis_symbol = vocabulary.symbol("temperature_y_basis_symbol", "Q");
     vocabulary.operator("temperature_y_basis", 1, {
-        let temperature_y_basis_symbol = temperature_y_basis_symbol.clone();
-        move |args| Expr::subscript(&temperature_y_basis_symbol, &args[0])
+        let temperature_basis_symbol = common.temperature_basis_symbol.clone();
+        move |args| Expr::subscript(&temperature_basis_symbol, &args[0])
     });
     vocabulary.operator("temperature_y_basis_function", 1, {
         let y = common.y.clone();
-        let temperature_y_basis_symbol = temperature_y_basis_symbol.clone();
-        move |args| Expr::function(Expr::subscript(&temperature_y_basis_symbol, &args[0]), [&y])
+        let temperature_basis_symbol = common.temperature_basis_symbol.clone();
+        move |args| Expr::function(Expr::subscript(&temperature_basis_symbol, &args[0]), [&y])
     });
     vocabulary.operator("temperature_y_basis_differentiated", 2, {
-        let temperature_y_basis_symbol = temperature_y_basis_symbol.clone();
+        let temperature_basis_symbol = common.temperature_basis_symbol.clone();
         move |args| {
             Expr::superscript(
-                Expr::subscript(&temperature_y_basis_symbol, &args[0]),
+                Expr::subscript(&temperature_basis_symbol, &args[0]),
                 Expr::paren(&args[1]),
             )
         }
     });
-    let streamfunction_y_basis_symbol = vocabulary.symbol("streamfunction_y_basis_symbol", "R");
     vocabulary.operator("streamfunction_y_basis", 1, {
-        let streamfunction_y_basis_symbol = streamfunction_y_basis_symbol.clone();
-        move |args| Expr::subscript(&streamfunction_y_basis_symbol, &args[0])
+        let streamfunction_basis_symbol = common.streamfunction_basis_symbol.clone();
+        move |args| Expr::subscript(&streamfunction_basis_symbol, &args[0])
     });
     vocabulary.operator("streamfunction_y_basis_function", 1, {
         let y = common.y.clone();
-        let streamfunction_y_basis_symbol = streamfunction_y_basis_symbol.clone();
+        let streamfunction_basis_symbol = common.streamfunction_basis_symbol.clone();
         move |args| {
             Expr::function(
-                Expr::subscript(&streamfunction_y_basis_symbol, &args[0]),
+                Expr::subscript(&streamfunction_basis_symbol, &args[0]),
                 [&y],
             )
         }
     });
     vocabulary.operator("streamfunction_y_basis_differentiated", 2, {
-        let streamfunction_y_basis_symbol = streamfunction_y_basis_symbol.clone();
+        let streamfunction_basis_symbol = common.streamfunction_basis_symbol.clone();
         move |args| {
             Expr::superscript(
-                Expr::subscript(&streamfunction_y_basis_symbol, &args[0]),
+                Expr::subscript(&streamfunction_basis_symbol, &args[0]),
                 Expr::paren(&args[1]),
             )
         }
@@ -188,6 +198,7 @@ fn register_common_expressions(common: &Common, vocabulary: &mut Vocabulary) {
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let mut vocabulary = Vocabulary::new();
+    let mut vocabulary_2d = Vocabulary::new();
     let common = Common {
         time: vocabulary.symbol("time", "t"),
         x: vocabulary.symbol("x", "x"),
@@ -196,39 +207,49 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         phys_streamfunction_symbol: vocabulary.symbol("phys_streamfunction_symbol", r"\psi"),
         spec_temperature_symbol: vocabulary.symbol("spec_temperature_symbol", r"\tau"),
         spec_streamfunction_symbol: vocabulary.symbol("spec_streamfunction_symbol", r"\phi"),
+        fourier_symbol: vocabulary.symbol("fourier_symbol", "F"),
+        temperature_basis_symbol: vocabulary.symbol("temperature_basis_symbol", "Q"),
+        streamfunction_basis_symbol: vocabulary.symbol("streamfunction_basis_symbol", "R"),
     };
-    register_common_expressions(&common, &mut vocabulary);
-    legendre_polynomials::exec(
-        &common,
-        "template/legendre_polynomials.md",
-        "output/legendre_polynomials.md",
-    )?;
-    governing_equations::exec(
-        &vocabulary,
-        &common,
-        "template/governing_equations.md",
-        "output/governing_equations.md",
-    )?;
-    numerical_methods::exec(
-        &vocabulary,
-        &common,
-        "template/numerical_methods.md",
-        "output/numerical_methods.md",
-    )?;
-    conservation::exec(
-        &vocabulary,
-        &common,
-        "template/conservation.md",
-        "output/conservation.md",
-    )?;
+    register_common_expressions(&mut vocabulary);
     fourier_series::exec(
+        &common,
         &vocabulary,
         "template/fourier_series.md",
         "output/fourier_series.md",
     )?;
-    metrics::exec(
-        &vocabulary,
+    legendre_polynomials::exec(
         &common,
+        &vocabulary,
+        "template/legendre_polynomials.md",
+        "output/legendre_polynomials.md",
+    )?;
+    register_common_expressions_2d(&common, &mut vocabulary_2d);
+    governing_equations::exec(
+        &common,
+        &vocabulary,
+        &vocabulary_2d,
+        "template/governing_equations.md",
+        "output/governing_equations.md",
+    )?;
+    numerical_methods::exec(
+        &common,
+        &vocabulary,
+        &vocabulary_2d,
+        "template/numerical_methods.md",
+        "output/numerical_methods.md",
+    )?;
+    conservation::exec(
+        &common,
+        &vocabulary,
+        &vocabulary_2d,
+        "template/conservation.md",
+        "output/conservation.md",
+    )?;
+    metrics::exec(
+        &common,
+        &vocabulary,
+        &vocabulary_2d,
         "template/metrics.md",
         "output/metrics.md",
     )?;

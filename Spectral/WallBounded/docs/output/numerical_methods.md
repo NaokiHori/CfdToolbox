@@ -22,7 +22,7 @@ where
 ```
 
 ```math
-{{\left( {{E}_{{\tau}}} \right)_{{m}, {n}}}^{{k}}} = \frac{{{\left( {{N}_{{\tau}}} \right)_{{m}, {n}}}^{{k}}}}{{L_x}} + \frac{{\Delta T^{\prime}}}{2} \frac{2 {\pi} {m}}{{L_x}} {i} \left( {\sum_{{l}} \left\langle {{R}_{{l}}}, {{Q}_{{n}}} \right\rangle {{{\phi}_{{m}, {l}}}^{{k}}}} \right),
+{{\left( {{E}_{{\tau}}} \right)_{{m}, {n}}}^{{k}}} = \frac{{{\left( {{N}_{{\tau}}} \right)_{{m}, {n}}}^{{k}}}}{{L_x}} + \frac{{\Delta T^{\prime}}}{{L_y}} \frac{2 {\pi} {m}}{{L_x}} {i} \left( {\sum_{{l}} \left\langle {{R}_{{l}}}, {{Q}_{{n}}} \right\rangle {{{\phi}_{{m}, {l}}}^{{k}}}} \right),
 ```
 
 ```math

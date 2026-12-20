@@ -208,7 +208,7 @@ where
     x_length
   )
   +
-  fraction(original_temperature_difference, 2)
+  fraction(original_temperature_difference, y_length)
   *
   fraction(2 * pi * m, x_length)
   *

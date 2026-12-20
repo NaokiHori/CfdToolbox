@@ -1,14 +1,16 @@
 use komainu::{Document, Expr, Vocabulary};
 
 pub fn exec(
-    vocabulary: &Vocabulary,
     common: &crate::Common,
+    vocabulary: &Vocabulary,
+    vocabulary_2d: &Vocabulary,
     input: &str,
     output: &str,
 ) -> Result<(), Box<dyn std::error::Error>> {
     let template = std::fs::read_to_string(input)?;
     let mut doc = Document::new(template);
     doc.import(vocabulary);
+    doc.import(vocabulary_2d);
     let quadratic_quantity_symbol = doc.symbol("quadratic_quantity_symbol", "q");
     doc.def(
         "temperature_quadratic_quantity",

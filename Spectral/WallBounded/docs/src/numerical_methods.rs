@@ -1,14 +1,16 @@
 use komainu::{Document, Expr, Vocabulary};
 
 pub fn exec(
-    vocabulary: &Vocabulary,
     common: &crate::Common,
+    vocabulary: &Vocabulary,
+    vocabulary_2d: &Vocabulary,
     input: &str,
     output: &str,
 ) -> Result<(), Box<dyn std::error::Error>> {
     let template = std::fs::read_to_string(input)?;
     let mut doc = Document::new(template);
     doc.import(vocabulary);
+    doc.import(vocabulary_2d);
     let current_step = doc.symbol("current_step", "k");
     doc.def("previous_step", &current_step - Expr::integer(1));
     doc.def("next_step", &current_step + Expr::integer(1));

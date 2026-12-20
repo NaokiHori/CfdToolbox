@@ -1,5 +1,7 @@
 # Metrics
 
+In this part we assume flow fields being statistically-steady.
+
 ## Heat flux
 
 Heat flux ${{ heat_flux }}$, which is a rate of heat transfer per unit cross-section, is computed as
@@ -34,7 +36,7 @@ Its ${{ y }}$-averaged quantity:
 {{
   fraction(
     1,
-    x_length * y_length
+    y_length
   )
   *
   indefinite_integral(
@@ -94,8 +96,8 @@ Its ${{ y }}$-averaged quantity:
       original_temperature_symbol,
       x
     ),
-    - 1,
-    1
+    - y_length / 2,
+    y_length / 2
   )
 }}
 \end{aligned}
@@ -113,7 +115,7 @@ Since the temperature field is decomposed in this project:
   +
   fraction(
     original_temperature_difference,
-    2
+    y_length
   )
   *
   y
@@ -140,7 +142,7 @@ the advective contribution leads to
       *
       fraction(
         original_temperature_difference,
-        2
+        y_length
       )
       *
       y,
@@ -183,9 +185,9 @@ The diffusive contribution leads to
 }},
 ```
 
-which is equal to the conductive heat flux (in the absence of advective effect).
+which is equal to the conductive heat flux.
 
-On the walls (${{ y = -1 }}$ or ${{ y = 1 }}$), we have
+On the walls (${{ y = - y_length / 2 }}$ or ${{ y = y_length / 2 }}$), we have
 
 ```math
 {{
@@ -258,7 +260,9 @@ On the walls (${{ y = -1 }}$ or ${{ y = 1 }}$), we have
     )
   }}
   &
-  y = - 1, \\
+  {{ 
+    y = - y_length / 2
+  }}, \\
   {{
     -
     temperature_diffusivity
@@ -287,7 +291,9 @@ On the walls (${{ y = -1 }}$ or ${{ y = 1 }}$), we have
     )
   }}
   &
-  y = 1.
+  {{
+    y = y_length / 2
+  }}.
 \end{cases}
 ```
 
@@ -306,7 +312,7 @@ Due to the periodicity, Fourier series are zero except ${{ k = 0 }}$, giving:
     (
       fraction(
         original_temperature_difference,
-        2
+        y_length
       )
       +
       sum_over(
@@ -324,7 +330,9 @@ Due to the periodicity, Fourier series are zero except ${{ k = 0 }}$, giving:
     )
   }}
   &
-  y = - 1, \\
+  {{
+    y = - y_length / 2
+  }}, \\
   {{
     -
     temperature_diffusivity
@@ -332,7 +340,7 @@ Due to the periodicity, Fourier series are zero except ${{ k = 0 }}$, giving:
     (
       fraction(
         original_temperature_difference,
-        2
+        y_length
       )
       -
       sum_over(
@@ -346,7 +354,9 @@ Due to the periodicity, Fourier series are zero except ${{ k = 0 }}$, giving:
     )
   }}
   &
-  y = 1.
+  {{
+    y = y_length / 2
+  }}.
 \end{cases}
 ```
 
@@ -356,53 +366,49 @@ Thermal dissipation ${{ thermal_dissipation }}$ is
 
 ```math
 {{
-  indefinite_integral(
-    indefinite_integral(
-      temperature_diffusivity
-      *
-      (
-        (
-          partial_derivative(original_temperature_symbol, x)
-        )^2
-        +
-        (
-          partial_derivative(original_temperature_symbol, y)
-        )^2
-      ),
-      x
-    ),
-    y
+  temperature_diffusivity
+  *
+  (
+    (
+      partial_derivative(original_temperature_symbol, x)
+    )^2
+    +
+    (
+      partial_derivative(original_temperature_symbol, y)
+    )^2
   )
   =
-  indefinite_integral(
-    indefinite_integral(
-      temperature_diffusivity
-      *
-      (
-        (
-          partial_derivative(phys_temperature_symbol, x)
-        )^2
-        +
-        (
-          partial_derivative(phys_temperature_symbol, y)
-        )^2
-        +
-        partial_derivative(phys_temperature_symbol, y)
-        *
-        original_temperature_difference
-        +
-        (
-          fraction(original_temperature_difference, 2)
-        )^2
-      ),
-      x
-    ),
-    y
+  temperature_diffusivity
+  *
+  (
+    (
+      partial_derivative(phys_temperature_symbol, x)
+    )^2
+    +
+    (
+      partial_derivative(phys_temperature_symbol, y)
+    )^2
+    +
+    2
+    *
+    partial_derivative(phys_temperature_symbol, y)
+    *
+    fraction(
+      original_temperature_difference,
+      y_length
+    )
+    +
+    (
+      fraction(
+        original_temperature_difference,
+        y_length
+      )
+    )^2
   )
 }}.
 ```
 
-In the absence of advective effect, the thermal dissipation leads to
+In the conductive state, the domain-integrated thermal dissipation leads to
 
 ```math
 {{
@@ -411,7 +417,10 @@ In the absence of advective effect, the thermal dissipation leads to
       temperature_diffusivity
       *
       (
-        fraction(original_temperature_difference, 2)
+        fraction(
+          original_temperature_difference,
+          y_length
+        )
       )^2,
       x
     ),
@@ -425,7 +434,10 @@ In the absence of advective effect, the thermal dissipation leads to
   y_length
   *
   (
-    fraction(original_temperature_difference, 2)
+    fraction(
+      original_temperature_difference,
+      y_length
+    )
   )^2
 }}.
 ```
@@ -436,39 +448,220 @@ Kinetic dissipation ${{ kinetic_dissipation }}$ is
 
 ```math
 {{
+  momentum_diffusivity
+  *
+  (
+    (
+      partial_derivative_operator(
+        partial_derivative(phys_streamfunction_symbol, y),
+        x
+      )
+    )^2
+    +
+    (
+      partial_derivative_operator(
+        partial_derivative(phys_streamfunction_symbol, y),
+        y
+      )
+    )^2
+    +
+    (
+      partial_derivative_operator(
+        - partial_derivative(phys_streamfunction_symbol, x),
+        x
+      )
+    )^2
+    +
+    (
+      partial_derivative_operator(
+        - partial_derivative(phys_streamfunction_symbol, x),
+        y
+      )
+    )^2
+  )
+}}.
+```
+
+In the conductive state, the domain-integrated kinetic dissipation is 0.
+
+## Nusselt number
+
+Nusselt number ${{ nusselt_number }}$ is defined as the enhancement of the heat flux:
+
+```math
+\begin{aligned}
+{{
+  nusselt_number
+}}
+& =
+{{
+  fraction(
+    -
+    fraction(
+      1,
+      x_length * y_length
+    )
+    *
+    indefinite_integral(
+      indefinite_integral(
+        partial_derivative(phys_streamfunction_symbol, x)
+        *
+        phys_temperature_symbol,
+        x
+      ),
+      y
+    )
+    -
+    temperature_diffusivity
+    *
+    fraction(
+      original_temperature_difference,
+      y_length
+    ),
+    -
+    temperature_diffusivity
+    *
+    fraction(
+      original_temperature_difference,
+      y_length
+    )
+  )
+}} \\
+& =
+{{
+  1
+  +
+  fraction(
+    1,
+    temperature_diffusivity * x_length * original_temperature_difference
+  )
+  *
   indefinite_integral(
     indefinite_integral(
-      momentum_diffusivity
+      partial_derivative(phys_streamfunction_symbol, x)
       *
-      (
-        (
-          partial_derivative_operator(
-            partial_derivative(phys_streamfunction_symbol, y),
-            x
-          )
-        )^2
-        +
-        (
-          partial_derivative_operator(
-            partial_derivative(phys_streamfunction_symbol, y),
-            y
-          )
-        )^2
-        +
-        (
-          partial_derivative_operator(
-            - partial_derivative(phys_streamfunction_symbol, x),
-            x
-          )
-        )^2
-        +
-        (
-          partial_derivative_operator(
-            - partial_derivative(phys_streamfunction_symbol, x),
-            y
-          )
-        )^2
-      ),
+      phys_temperature_symbol,
+      x
+    ),
+    y
+  )
+}}.
+\end{aligned}
+```
+
+Due to the kinetic energy balance:
+
+```math
+{{
+  indefinite_integral(
+    indefinite_integral(
+      partial_derivative(phys_streamfunction_symbol, x)
+      *
+      phys_temperature_symbol,
+      x
+    ),
+    y
+  )
+  =
+  -
+  indefinite_integral(
+    indefinite_integral(
+      kinetic_dissipation,
+      x
+    ),
+    y
+  )
+}},
+```
+
+the Nusselt number can be computed differently:
+
+```math
+{{
+  nusselt_number
+  =
+  1
+  -
+  fraction(
+    1,
+    temperature_diffusivity * x_length * original_temperature_difference
+  )
+  *
+  indefinite_integral(
+    indefinite_integral(
+      kinetic_dissipation,
+      x
+    ),
+    y
+  )
+}}.
+```
+
+The thermal energy balance:
+
+```math
+\begin{aligned}
+{{
+  indefinite_integral(
+    indefinite_integral(
+      thermal_dissipation,
+      x
+    ),
+    y
+  )
+}}
+& =
+{{
+  indefinite_integral(
+    evaluated_between(
+      original_temperature_symbol
+      *
+      temperature_diffusivity
+      *
+      partial_derivative(original_temperature_symbol, y),
+      - y_length / 2,
+      y_length / 2
+    ),
+    x
+  )
+}} \\
+& =
+{{
+  -
+  x_length
+  *
+  heat_flux
+  *
+  original_temperature_difference
+}}
+\end{aligned}
+```
+
+yields another relation:
+
+```math
+{{
+  nusselt_number
+  =
+  fraction(
+    1,
+    temperature_diffusivity
+    *
+    x_length
+    *
+    y_length
+    *
+    (
+      fraction(
+        original_temperature_difference,
+        y_length
+      )
+    )^2
+  )
+  *
+  indefinite_integral(
+    indefinite_integral(
+      thermal_dissipation,
       x
     ),
     y

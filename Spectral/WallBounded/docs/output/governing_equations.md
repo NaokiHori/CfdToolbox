@@ -31,10 +31,10 @@ The temperature field ${T^{\prime}}$ is governed by the advection-diffusion equa
 \frac{\partial {T^{\prime}}}{\partial {t}} = - {{u}_{{x}}} \frac{\partial {T^{\prime}}}{\partial {x}} - {{u}_{{y}}} \frac{\partial {T^{\prime}}}{\partial {y}} + {\kappa} \frac{\partial}{\partial {x}} \left( \frac{\partial {T^{\prime}}}{\partial {x}} \right) + {\kappa} \frac{\partial}{\partial {y}} \left( \frac{\partial {T^{\prime}}}{\partial {y}} \right)
 ```
 
-with the Dirichlet boundary conditions ${T^{\prime}} \left( {t}, {x}, - 1 \right)$, ${T^{\prime}} \left( {t}, {x}, 1 \right)$, which for simplicity satisfy:
+with the Dirichlet boundary conditions ${T^{\prime}} \left( {t}, {x}, \frac{- {L_y}}{2} \right)$, ${T^{\prime}} \left( {t}, {x}, \frac{{L_y}}{2} \right)$, which for simplicity satisfy:
 
 ```math
-{T^{\prime}} \left( {t}, {x}, - 1 \right) + {T^{\prime}} \left( {t}, {x}, 1 \right) = 0.
+{T^{\prime}} \left( {t}, {x}, \frac{- {L_y}}{2} \right) + {T^{\prime}} \left( {t}, {x}, \frac{{L_y}}{2} \right) = 0.
 ```
 
 Instead of the temperature itself, for later convenience, we consider
@@ -42,23 +42,23 @@ Instead of the temperature itself, for later convenience, we consider
 ```math
 {T}
 \equiv
-{T^{\prime}} - \frac{{T^{\prime}} \left( {t}, {x}, 1 \right) - {T^{\prime}} \left( {t}, {x}, - 1 \right)}{2} {y} - \frac{{T^{\prime}} \left( {t}, {x}, 1 \right) + {T^{\prime}} \left( {t}, {x}, - 1 \right)}{2}
+{T^{\prime}} - \frac{{T^{\prime}} \left( {t}, {x}, \frac{{L_y}}{2} \right) - {T^{\prime}} \left( {t}, {x}, \frac{- {L_y}}{2} \right)}{{L_y}} {y} - \frac{{T^{\prime}} \left( {t}, {x}, \frac{{L_y}}{2} \right) + {T^{\prime}} \left( {t}, {x}, \frac{- {L_y}}{2} \right)}{2}
 =
-{T^{\prime}} - \frac{{\Delta T^{\prime}}}{2} {y},
+{T^{\prime}} - \frac{{\Delta T^{\prime}}}{{L_y}} {y},
 ```
 
 yielding
 
 ```math
-\frac{\partial {T}}{\partial {t}} = - \frac{\partial {\psi}}{\partial {y}} \frac{\partial {T}}{\partial {x}} + \frac{\partial {\psi}}{\partial {x}} \frac{\partial {T}}{\partial {y}} + {\kappa} \frac{\partial}{\partial {x}} \left( \frac{\partial {T}}{\partial {x}} \right) + {\kappa} \frac{\partial}{\partial {y}} \left( \frac{\partial {T}}{\partial {y}} \right) + \frac{{\Delta T^{\prime}}}{2} \frac{\partial {\psi}}{\partial {x}},
+\frac{\partial {T}}{\partial {t}} = - \frac{\partial {\psi}}{\partial {y}} \frac{\partial {T}}{\partial {x}} + \frac{\partial {\psi}}{\partial {x}} \frac{\partial {T}}{\partial {y}} + {\kappa} \frac{\partial}{\partial {x}} \left( \frac{\partial {T}}{\partial {x}} \right) + {\kappa} \frac{\partial}{\partial {y}} \left( \frac{\partial {T}}{\partial {y}} \right) + \frac{{\Delta T^{\prime}}}{{L_y}} \frac{\partial {\psi}}{\partial {x}},
 ```
 
 with
 
 ```math
 \begin{aligned}
-  & {T} \left( {t}, {x}, - 1 \right) = 0, \\
-  & {T} \left( {t}, {x}, 1 \right) = 0.
+  & {T} \left( {t}, {x}, \frac{- {L_y}}{2} \right) = 0, \\
+  & {T} \left( {t}, {x}, \frac{{L_y}}{2} \right) = 0.
 \end{aligned}
 ```
 
@@ -90,10 +90,10 @@ With the no-slip and no-penetration conditions on the walls:
 
 ```math
 \begin{aligned}
-  & {u_x} \left( {t}, {x}, - 1 \right) = 0, \\
-  & {u_x} \left( {t}, {x}, 1 \right) = 0, \\
-  & {u_y} \left( {t}, {x}, - 1 \right) = 0, \\
-  & {u_y} \left( {t}, {x}, 1 \right) = 0,
+  & {u_x} \left( {t}, {x}, \frac{- {L_y}}{2} \right) = 0, \\
+  & {u_x} \left( {t}, {x}, \frac{{L_y}}{2} \right) = 0, \\
+  & {u_y} \left( {t}, {x}, \frac{- {L_y}}{2} \right) = 0, \\
+  & {u_y} \left( {t}, {x}, \frac{{L_y}}{2} \right) = 0,
 \end{aligned}
 ```
 
@@ -176,19 +176,19 @@ The diffusive terms are:
 The additional term due to the temperature shift:
 
 ```math
-{\int {\int \frac{{\Delta T^{\prime}}}{2} \frac{\partial {\psi}}{\partial {x}} {{F}_{- {m}}} {{Q}_{{n}}} d{x}} d{y}}
+{\int {\int \frac{{\Delta T^{\prime}}}{{L_y}} \frac{\partial {\psi}}{\partial {x}} {{F}_{- {m}}} {{Q}_{{n}}} d{x}} d{y}}
 ```
 
 leads to
 
 ```math
-\frac{{\Delta T^{\prime}}}{2} \frac{2 {\pi} {m}}{{L_x}} {i} {L_x} \left( {\sum_{{l}} {{\phi}_{{m}, {l}}} \left\langle {{R}_{{l}}}, {{Q}_{{n}}} \right\rangle} \right).
+\frac{{\Delta T^{\prime}}}{{L_y}} \frac{2 {\pi} {m}}{{L_x}} {i} {L_x} \left( {\sum_{{l}} {{\phi}_{{m}, {l}}} \left\langle {{R}_{{l}}}, {{Q}_{{n}}} \right\rangle} \right).
 ```
 
 To conclude, the equation evolving the temperature field leads to
 
 ```math
-{\sum_{{l}} \frac{d {{\tau}_{{m}, {l}}}}{d {t}} \left\langle {{Q}_{{l}}}, {{Q}_{{n}}} \right\rangle} = \frac{{\left( {{N}_{{\tau}}} \right)_{{m}, {n}}}}{{L_x}} - {\kappa} {{\left( \frac{2 {\pi} {m}}{{L_x}} \right)}^{2}} \left( {\sum_{{l}} {{\tau}_{{m}, {l}}} \left\langle {{Q}_{{l}}}, {{Q}_{{n}}} \right\rangle} \right) + {\kappa} \left( {\sum_{{l}} {{\tau}_{{m}, {l}}} \left\langle {{{Q}_{{l}}}^{\left( 2 \right)}}, {{Q}_{{n}}} \right\rangle} \right) + \frac{{\Delta T^{\prime}}}{2} \frac{2 {\pi} {m}}{{L_x}} {i} \left( {\sum_{{l}} {{\phi}_{{m}, {l}}} \left\langle {{R}_{{l}}}, {{Q}_{{n}}} \right\rangle} \right).
+{\sum_{{l}} \frac{d {{\tau}_{{m}, {l}}}}{d {t}} \left\langle {{Q}_{{l}}}, {{Q}_{{n}}} \right\rangle} = \frac{{\left( {{N}_{{\tau}}} \right)_{{m}, {n}}}}{{L_x}} - {\kappa} {{\left( \frac{2 {\pi} {m}}{{L_x}} \right)}^{2}} \left( {\sum_{{l}} {{\tau}_{{m}, {l}}} \left\langle {{Q}_{{l}}}, {{Q}_{{n}}} \right\rangle} \right) + {\kappa} \left( {\sum_{{l}} {{\tau}_{{m}, {l}}} \left\langle {{{Q}_{{l}}}^{\left( 2 \right)}}, {{Q}_{{n}}} \right\rangle} \right) + \frac{{\Delta T^{\prime}}}{{L_y}} \frac{2 {\pi} {m}}{{L_x}} {i} \left( {\sum_{{l}} {{\phi}_{{m}, {l}}} \left\langle {{R}_{{l}}}, {{Q}_{{n}}} \right\rangle} \right).
 ```
 
 ### Streamfunction

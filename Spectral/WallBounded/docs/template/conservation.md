@@ -472,7 +472,7 @@ The shift term leads to
     k,
     sum_over(
       n,
-      fraction(original_temperature_difference, 2)
+      fraction(original_temperature_difference, y_length)
       *
       fraction(2 * pi * k, x_length)
       *
@@ -492,7 +492,7 @@ The shift term leads to
     )
   )
   =
-  fraction(original_temperature_difference, 2)
+  fraction(original_temperature_difference, y_length)
   *
   indefinite_integral(
     indefinite_integral(

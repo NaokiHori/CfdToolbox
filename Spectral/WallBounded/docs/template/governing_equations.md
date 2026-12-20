@@ -43,13 +43,13 @@ The temperature field ${{ original_temperature }}$ is governed by the advection-
 }}
 ```
 
-with the Dirichlet boundary conditions ${{ original_temperature_function(time, x, -1) }}$, ${{ original_temperature_function(time, x, 1) }}$, which for simplicity satisfy:
+with the Dirichlet boundary conditions ${{ original_temperature_function(time, x, - y_length / 2) }}$, ${{ original_temperature_function(time, x, y_length / 2) }}$, which for simplicity satisfy:
 
 ```math
 {{
-  original_temperature_function(time, x, -1)
+  original_temperature_function(time, x, - y_length / 2)
   +
-  original_temperature_function(time, x, 1)
+  original_temperature_function(time, x, y_length / 2)
   =
   0
 }}.
@@ -66,18 +66,18 @@ Instead of the temperature itself, for later convenience, we consider
   original_temperature
   -
   fraction(
-    original_temperature_function(time, x, 1)
+    original_temperature_function(time, x, y_length / 2)
     -
-    original_temperature_function(time, x, -1),
-    2
+    original_temperature_function(time, x, - y_length / 2),
+    y_length
   )
   *
   y
   -
   fraction(
-    original_temperature_function(time, x, 1)
+    original_temperature_function(time, x, y_length / 2)
     +
-    original_temperature_function(time, x, -1),
+    original_temperature_function(time, x, - y_length / 2),
     2
   )
 }}
@@ -87,7 +87,7 @@ Instead of the temperature itself, for later convenience, we consider
   -
   fraction(
     original_temperature_difference,
-    2
+    y_length
   )
   *
   y
@@ -104,7 +104,7 @@ yielding
   + partial_derivative(phys_streamfunction_symbol, x) * partial_derivative(phys_temperature_symbol, y)
   + temperature_diffusivity * partial_derivative_operator(partial_derivative(phys_temperature_symbol, x), x)
   + temperature_diffusivity * partial_derivative_operator(partial_derivative(phys_temperature_symbol, y), y)
-  + fraction(original_temperature_difference, 2) * partial_derivative(phys_streamfunction_symbol, x)
+  + fraction(original_temperature_difference, y_length) * partial_derivative(phys_streamfunction_symbol, x)
 }},
 ```
 
@@ -112,8 +112,8 @@ with
 
 ```math
 \begin{aligned}
-  & {{ phys_temperature_function(time, x, -1) = 0 }}, \\
-  & {{ phys_temperature_function(time, x, 1) = 0 }}.
+  & {{ phys_temperature_function(time, x, - y_length / 2) = 0 }}, \\
+  & {{ phys_temperature_function(time, x, y_length / 2) = 0 }}.
 \end{aligned}
 ```
 
@@ -175,10 +175,10 @@ With the no-slip and no-penetration conditions on the walls:
 
 ```math
 \begin{aligned}
-  & {{ ux_function(time, x, -1) = 0 }}, \\
-  & {{ ux_function(time, x, 1) = 0 }}, \\
-  & {{ uy_function(time, x, -1) = 0 }}, \\
-  & {{ uy_function(time, x, 1) = 0 }},
+  & {{ ux_function(time, x, - y_length / 2) = 0 }}, \\
+  & {{ ux_function(time, x, y_length / 2) = 0 }}, \\
+  & {{ uy_function(time, x, - y_length / 2) = 0 }}, \\
+  & {{ uy_function(time, x, y_length / 2) = 0 }},
 \end{aligned}
 ```
 
@@ -232,7 +232,7 @@ respectively, where the basis function in the ${{ x }}$ direction is Fourier ser
 {{
   fourier_function(k)
   =
-  exponential_function(
+  exponential(
     fraction(
       2 * pi * x * k,
       x_length
@@ -548,7 +548,7 @@ The additional term due to the temperature shift:
     indefinite_integral(
       fraction(
         original_temperature_difference,
-        2
+        y_length
       )
       *
       partial_derivative(
@@ -570,7 +570,7 @@ leads to
 
 ```math
 {{
-  fraction(original_temperature_difference, 2)
+  fraction(original_temperature_difference, y_length)
   *
   fraction(2 * pi * m, x_length)
   *
@@ -640,7 +640,7 @@ To conclude, the equation evolving the temperature field leads to
     )
   )
   +
-  fraction(original_temperature_difference, 2)
+  fraction(original_temperature_difference, y_length)
   *
   fraction(2 * pi * m, x_length)
   *

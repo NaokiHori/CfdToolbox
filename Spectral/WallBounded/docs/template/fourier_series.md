@@ -26,7 +26,7 @@ where
   exponential(
     fraction(
       2 * pi * k * x,
-      length
+      x_length
     )
     *
     imaginary_unit
@@ -85,7 +85,7 @@ Since the right-hand-side term can be reformulated as:
     x
   )
   =
-  length
+  x_length
   *
   sum_over(
     k,
@@ -104,7 +104,7 @@ we obtain
   =
   1
   /
-  length
+  x_length
   *
   indefinite_integral(
     physical_symbol
@@ -126,7 +126,7 @@ Similarly, we see
     x
   )
   =
-  length
+  x_length
   *
   sum_over(
     k,
@@ -145,7 +145,7 @@ leading to
   =
   1
   /
-  length
+  x_length
   *
   indefinite_integral(
     physical_symbol
@@ -192,7 +192,7 @@ Since the series expansion yields
     )
   )
   =
-  length
+  x_length
   *
   sum_over(
     k,
@@ -212,7 +212,7 @@ we obtain
 
 ```math
 {{
-  length
+  x_length
   *
   sum_over(
     k,

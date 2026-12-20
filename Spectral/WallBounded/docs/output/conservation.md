@@ -82,7 +82,7 @@ which are non-positive.
 The shift term leads to
 
 ```math
-{L_x} \left( {\sum_{{k}} {\sum_{{n}} \frac{{\Delta T^{\prime}}}{2} \frac{2 {\pi} {k}}{{L_x}} {i} \left( {\sum_{{l}} {{\phi}_{{k}, {l}}} \left\langle {{R}_{{l}}}, {{Q}_{{n}}} \right\rangle} \right) {{{\tau}_{{k}, {n}}}^{{*}}}}} \right) = \frac{{\Delta T^{\prime}}}{2} \left( {\int {\int \frac{\partial {\psi}}{\partial {x}} {T} d{x}} d{y}} \right).
+{L_x} \left( {\sum_{{k}} {\sum_{{n}} \frac{{\Delta T^{\prime}}}{{L_y}} \frac{2 {\pi} {k}}{{L_x}} {i} \left( {\sum_{{l}} {{\phi}_{{k}, {l}}} \left\langle {{R}_{{l}}}, {{Q}_{{n}}} \right\rangle} \right) {{{\tau}_{{k}, {n}}}^{{*}}}}} \right) = \frac{{\Delta T^{\prime}}}{{L_y}} \left( {\int {\int \frac{\partial {\psi}}{\partial {x}} {T} d{x}} d{y}} \right).
 ```
 
 ## Streamfunction
