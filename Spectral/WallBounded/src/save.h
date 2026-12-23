@@ -4,7 +4,7 @@
 #include <stddef.h> // size_t
 
 extern int save(
-    const size_t id,
+    const size_t index,
     const size_t step,
     const double time,
     const size_t (* const spec_nitems)[NDIMS],

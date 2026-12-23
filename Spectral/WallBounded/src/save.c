@@ -1,70 +1,67 @@
 #include <errno.h> // errno, EEXIST
 #include <stdbool.h> // false
 #include <stdio.h> // snprintf
-#include <string.h> // strlen
 #include <sys/stat.h> // S_IRWXU, S_IRWXG, S_IRWXO
-#include "memory.h"
 #include "./save.h"
 #include "./save/snpyio.h"
 
-#define MAX_FILE_NAME_LENGTH 128
 #define ROOT_DIRECTORY "output/save/"
+
+#define MAX_DIRECTORY_NAME_LENGTH 64
+#define MAX_FILE_NAME_LENGTH 128
 
 static const char numpy_dtype_double[] = "'<f8'";
 static const char numpy_dtype_size_t[] = "'<u8'";
 
-static int concat_dir_name(
+static int set_directory_name(
     const size_t index,
-    char ** const dir_name
+    char * const directory_name
 ) {
-  const char prefix[] = ROOT_DIRECTORY;
-  const int ndigits = 10;
-  const int nchars = strlen(prefix) + ndigits + 1;
-  *dir_name = memory_alloc(nchars, sizeof(char));
-  (*dir_name)[nchars - 1] = '\0';
-  if (nchars - 1 != snprintf(*dir_name, nchars, "%s%0*zu", prefix, ndigits, index)) {
-    goto abort;
+  const int written = snprintf(
+      directory_name,
+      MAX_DIRECTORY_NAME_LENGTH,
+      ROOT_DIRECTORY "%010zu",
+      index
+  );
+  if (written < 0 || MAX_DIRECTORY_NAME_LENGTH <= (size_t)written) {
+    return 1;
   }
   return 0;
-abort:
-  return 1;
 }
 
 static int create_directory(
-    const char dir_name[]
+    const char directory_name[]
 ) {
   errno = 0;
-  if (0 != mkdir(dir_name, S_IRWXU | S_IRWXG | S_IRWXO)) {
+  if (0 != mkdir(directory_name, S_IRWXU | S_IRWXG | S_IRWXO)) {
     // treat EEXIST as expected to override present files
     if (EEXIST != errno) {
-      perror(dir_name);
-      goto abort;
+      perror(directory_name);
+      return 1;
     }
   }
   return 0;
-abort:
-  return 1;
 }
 
 static int write_npy_file(
-    const char dir_name[],
-    const char dset_name[],
+    const char directory_name[],
+    const char dataset_name[],
     const size_t ndims,
     const size_t * shape,
     const char dtype[],
     const size_t size,
     const void * data
-){
+) {
   int error_code = 0;
-  char file_name[MAX_FILE_NAME_LENGTH] = {"\0"};
+  char file_name[MAX_FILE_NAME_LENGTH] = {'\0'};
   const int written = snprintf(
       file_name,
-      sizeof(file_name),
+      MAX_FILE_NAME_LENGTH,
       "%s/%s.npy",
-      dir_name,
-      dset_name
+      directory_name,
+      dataset_name
   );
-  if (written < 0 || sizeof(file_name) <= (size_t)written) {
+  if (written < 0 || MAX_FILE_NAME_LENGTH <= (size_t)written) {
     return 1;
   }
   errno = 0;
@@ -104,18 +101,15 @@ int save(
     const double * const spec_temperature,
     const double * const spec_streamfunction
 ) {
-  int error_code = 0;
-  char * dir_name = NULL;
-  if (0 != concat_dir_name(index, &dir_name)) {
-    error_code = 1;
-    goto abort;
+  char directory_name[MAX_DIRECTORY_NAME_LENGTH] = {'\0'};
+  if (0 != set_directory_name(index, directory_name)) {
+    return 1;
   }
-  if (0 != create_directory(dir_name)) {
-    error_code = 1;
-    goto abort;
+  if (0 != create_directory(directory_name)) {
+    return 1;
   }
   write_npy_file(
-      dir_name,
+      directory_name,
       "step",
       0,
       NULL,
@@ -124,7 +118,7 @@ int save(
       &step
   );
   write_npy_file(
-      dir_name,
+      directory_name,
       "time",
       0,
       NULL,
@@ -137,7 +131,7 @@ int save(
     (*spec_nitems)[1],
   };
   write_npy_file(
-      dir_name,
+      directory_name,
       "temperature",
       NDIMS,
       array_size,
@@ -146,7 +140,7 @@ int save(
       spec_temperature
   );
   write_npy_file(
-      dir_name,
+      directory_name,
       "streamfunction",
       NDIMS,
       array_size,
@@ -154,8 +148,6 @@ int save(
       sizeof(double),
       spec_streamfunction
   );
-abort:
-  memory_free(dir_name);
-  return error_code;
+  return 0;
 }
 
