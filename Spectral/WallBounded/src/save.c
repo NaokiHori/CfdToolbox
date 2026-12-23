@@ -10,6 +10,9 @@
 #define MAX_FILE_NAME_LENGTH 128
 #define ROOT_DIRECTORY "output/save/"
 
+static const char numpy_dtype_double[] = "'<f8'";
+static const char numpy_dtype_size_t[] = "'<u8'";
+
 static int concat_dir_name(
     const size_t index,
     char ** const dir_name
@@ -111,10 +114,46 @@ int save(
     error_code = 1;
     goto abort;
   }
-  write_npy_file(dir_name, "step", 0, NULL, "'<u8'", sizeof(size_t), &step);
-  write_npy_file(dir_name, "time", 0, NULL, "'<f8'", sizeof(double), &time);
-  write_npy_file(dir_name, "temperature", NDIMS, (size_t [NDIMS]){(*spec_nitems)[1], (*spec_nitems)[0]}, "'<f8'", sizeof(double), spec_temperature);
-  write_npy_file(dir_name, "streamfunction", NDIMS, (size_t [NDIMS]){(*spec_nitems)[1], (*spec_nitems)[0]}, "'<f8'", sizeof(double), spec_streamfunction);
+  write_npy_file(
+      dir_name,
+      "step",
+      0,
+      NULL,
+      numpy_dtype_size_t,
+      sizeof(size_t),
+      &step
+  );
+  write_npy_file(
+      dir_name,
+      "time",
+      0,
+      NULL,
+      numpy_dtype_double,
+      sizeof(double),
+      &time
+  );
+  const size_t array_size[NDIMS] = {
+    (*spec_nitems)[0],
+    (*spec_nitems)[1],
+  };
+  write_npy_file(
+      dir_name,
+      "temperature",
+      NDIMS,
+      array_size,
+      numpy_dtype_double,
+      sizeof(double),
+      spec_temperature
+  );
+  write_npy_file(
+      dir_name,
+      "streamfunction",
+      NDIMS,
+      array_size,
+      numpy_dtype_double,
+      sizeof(double),
+      spec_streamfunction
+  );
 abort:
   memory_free(dir_name);
   return error_code;
