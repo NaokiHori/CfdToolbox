@@ -103,9 +103,10 @@ static int discard(
     double * const after
 ) {
   assert(0 == spec_nitems % 2);
-  for (size_t i = 0; i < spec_nitems / 2 + 1; i++) {
+  for (size_t i = 0; i < spec_nitems / 2; i++) {
     after[i] = before[i];
   }
+  after[spec_nitems / 2] = 0.;
   for (size_t i = 0; i < spec_nitems / 2 - 1; i++) {
     after[spec_nitems - 1 - i] = before[phys_nitems - 1 - i];
   }
@@ -122,7 +123,7 @@ static int pad(
   for (size_t i = 0; i < phys_nitems; i++) {
     after[i] = 0.;
   }
-  for (size_t i = 0; i < spec_nitems / 2 + 1; i++) {
+  for (size_t i = 0; i < spec_nitems / 2; i++) {
     after[i] = before[i];
   }
   for (size_t i = 0; i < spec_nitems / 2 - 1; i++) {
