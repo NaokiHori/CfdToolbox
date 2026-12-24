@@ -1,9 +1,9 @@
 # Documentation
 
-Execute the following command to build a set of HTML files:
+A finite-difference-based numerical simulator for diffusophoretic, self-propelling particles.
 
-```bash
-docker run --rm -v ${PWD}:/docs sphinxdoc/sphinx sphinx-build source html
-```
+1. [Governing equation](./governing_equation.md)
+1. [Numerical treatment](./numerical_treatment.md)
+1. [Appendix](./appendix.md)
+1. [Reference](./reference.md)
 
-Open `html/index.html` using your favorite browser.
