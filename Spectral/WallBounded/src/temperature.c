@@ -1,4 +1,3 @@
-#include <math.h>
 #include "legendre_polynomial.h"
 #include "memory.h"
 #include "streamfunction.h"
